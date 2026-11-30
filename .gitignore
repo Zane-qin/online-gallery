@@ -12,6 +12,7 @@ next-env.d.ts
 .deploy/
 .wbapp_*
 tools/
+scripts/build-workflow-doc.mjs
 docs/
 output/
 test-results/

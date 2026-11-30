@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  distDir: process.env.NODE_ENV === "production" ? ".next" : ".build-dev",
+  distDir: ".next",
   images: { formats: ["image/avif", "image/webp"] },
 };
 
