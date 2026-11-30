@@ -1,0 +1,86 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    ".build/types/**/*.ts",
+    ".build/dev/types/**/*.ts",
+    ".build-verified/types/**/*.ts",
+    ".build-verified/dev/types/**/*.ts",
+    ".build-source-verified/types/**/*.ts",
+    ".build-source-verified/dev/types/**/*.ts",
+    ".build-inner-wall/types/**/*.ts",
+    ".build-inner-wall/dev/types/**/*.ts",
+    ".build-collection-refined/types/**/*.ts",
+    ".build-collection-refined/dev/types/**/*.ts",
+    ".build-collection-verified/types/**/*.ts",
+    ".build-collection-verified/dev/types/**/*.ts",
+    ".build-wheel-refined/types/**/*.ts",
+    ".build-wheel-refined/dev/types/**/*.ts",
+    ".build-motion-reviewed/types/**/*.ts",
+    ".build-motion-reviewed/dev/types/**/*.ts",
+    ".build-rope-continuity/types/**/*.ts",
+    ".build-rope-continuity/dev/types/**/*.ts",
+    ".build-hanger-verified/types/**/*.ts",
+    ".build-hanger-verified/dev/types/**/*.ts",
+    ".build-navigation-verified/types/**/*.ts",
+    ".build-navigation-verified/dev/types/**/*.ts",
+    ".build-full-audit/types/**/*.ts",
+    ".build-full-audit/dev/types/**/*.ts",
+    ".build-audit-final/types/**/*.ts",
+    ".build-audit-final/dev/types/**/*.ts",
+    ".build-delivery/types/**/*.ts",
+    ".build-delivery/dev/types/**/*.ts",
+    ".build-spacing-verified/types/**/*.ts",
+    ".build-spacing-verified/dev/types/**/*.ts",
+    ".build-slot-verified/types/**/*.ts",
+    ".build-slot-verified/dev/types/**/*.ts",
+    ".build-return-verified/types/**/*.ts",
+    ".build-return-verified/dev/types/**/*.ts",
+    ".build-final/types/**/*.ts",
+    ".build-final/dev/types/**/*.ts",
+    ".build-entry-verified/types/**/*.ts",
+    ".build-entry-verified/dev/types/**/*.ts",
+    ".build-publish/types/**/*.ts",
+    ".build-publish/dev/types/**/*.ts",
+    ".build-cursor-verified/types/**/*.ts",
+    ".build-cursor-verified/dev/types/**/*.ts",
+    ".build-quality-recheck/types/**/*.ts",
+    ".build-quality-recheck/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "tools"
+  ]
+}

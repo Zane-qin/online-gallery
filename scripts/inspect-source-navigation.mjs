@@ -1,0 +1,40 @@
+import { chromium } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
+
+const dir = "docs/acceptance/source-navigation";
+await mkdir(dir, { recursive: true });
+const browser = await chromium.launch({ headless: true, args: ["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader"] });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, recordVideo: { dir, size: { width: 1440, height: 900 } } });
+const page = await context.newPage();
+const errors = [];
+const steps = [];
+page.on("pageerror", (error) => errors.push(error.message));
+async function record(name) {
+  const data = await page.evaluate(() => ({ url: location.href, title: document.title, text: document.body.innerText.slice(0, 2200), links: [...document.querySelectorAll("a")].filter((a) => { const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map((a) => ({ text: a.innerText, href: a.getAttribute("href"), rect: a.getBoundingClientRect().toJSON() })) }));
+  steps.push({ name, ...data });
+}
+await page.goto("https://shutabug.com/", { waitUntil: "domcontentloaded", timeout: 90000 });
+await page.waitForTimeout(7500);
+await record("home");
+await page.getByRole("link", { name: /IT’S 2008 AND YOU’RE WATCHING MTV/i }).click();
+await page.waitForTimeout(3500);
+await record("collection");
+await page.getByRole("button", { name: "List", exact: true }).click();
+await page.waitForTimeout(1600);
+await record("collection-list");
+await page.locator("a[href*='paperplanes']").first().click();
+await page.waitForTimeout(2500);
+await record("detail-from-list");
+await page.goBack({ waitUntil: "networkidle" });
+await page.waitForTimeout(2000);
+await record("back-to-list");
+await page.getByRole("button", { name: "Gallery", exact: true }).click();
+await page.waitForTimeout(2200);
+await record("back-to-gallery");
+await page.getByRole("link", { name: /ALL COLLECTIONS/i }).click();
+await page.waitForTimeout(2800);
+await record("back-to-home");
+await writeFile(`${dir}/steps.json`, JSON.stringify({ steps, errors }, null, 2));
+await context.close();
+await browser.close();
+console.log(JSON.stringify({ steps: steps.map((step) => ({ name: step.name, url: step.url })), errors }, null, 2));

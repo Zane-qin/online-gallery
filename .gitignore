@@ -1,0 +1,21 @@
+node_modules/
+.next/
+.build*/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# 本机调研、发布缓存与课堂材料不属于网站源码
+.workbuddy/
+.cache/
+.slidep/
+.deploy/
+.wbapp_*
+tools/
+docs/
+output/
+test-results/
+playwright-report/
+.env*
+!.env.example
+.DS_Store
