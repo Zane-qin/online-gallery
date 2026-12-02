@@ -42,7 +42,6 @@ export function CollectionList({ theme, items }: { theme: Theme; items: Artwork[
   return <div className="collection-list-page" ref={root}>
     <div className="collection-list-inner">
       <div className="collection-list-head" data-reveal>
-        <Link href="/">← 全部主题</Link>
         <h1>{theme.title}<span>{theme.subtitle}</span></h1>
         <p>{theme.description}</p>
       </div>

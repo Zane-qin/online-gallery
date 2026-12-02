@@ -9,6 +9,7 @@ export default defineConfig([
     "node_modules/**",
     ".build*/**",
     ".next/**",
+    ".next-dev/**",
     "out/**",
     "tools/**",
     "docs/**",

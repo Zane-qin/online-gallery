@@ -18,13 +18,10 @@ export function ArtworkReturnLink({ themeSlug, themeTitle, workId }: { themeSlug
 
   function goBack(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
-    if (fromGallery) {
-      router.push("/");
-      return;
-    }
+    if (fromGallery) { sessionStorage.setItem("mini-goose:restore-gallery", "1"); router.push("/?restore=gallery"); return; }
     if (window.history.length > 1) window.history.back();
     else router.push(`/themes/${themeSlug}`);
   }
 
-  return <a className="detail-back" href={fromGallery ? "/" : `/themes/${themeSlug}`} onClick={goBack}>← {fromGallery ? "返回展厅原位置" : `返回${themeTitle}主题`}</a>;
+  return <a className="detail-back" href={fromGallery ? "/?restore=gallery" : `/themes/${themeSlug}`} onClick={goBack}>← 返回{fromGallery ? "展厅原位置" : themeTitle ? `${themeTitle}主题` : ""}</a>;
 }

@@ -8,7 +8,8 @@ test("invalid URLs return not found and WebGL fallback is complete", async ({ pa
   expect((await page.goto(`${base}/themes/not-found`))?.status()).toBe(404);
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await page.goto(`${base}/`, { waitUntil: "networkidle" });
-  await expect(page.locator(".gallery-list-view")).toBeVisible();
+  await expect(page).toHaveURL(/\/works$/);
+  await expect(page.locator(".works-page")).toBeVisible();
   await expect(page.locator(".artwork-grid .artwork-card")).toHaveCount(35);
   await expect(page.locator("canvas")).toHaveCount(0);
 });
@@ -73,6 +74,24 @@ test("gallery return restores focused artwork rather than initial panorama", asy
   await expect(page.locator(".gallery-controls")).toContainText("再次点击作品", { timeout: 15000 });
 });
 
+test("normal home entry starts at circumstances while detail return restores resources", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${base}/`, { waitUntil: "networkidle" });
+  await expect(page.locator(".gallery-theme-progress button.active")).toHaveText("处境");
+  await page.locator(".gallery-theme-progress button").nth(3).click();
+  await expect(page.locator(".gallery-theme-progress button.active")).toHaveText("资源", { timeout: 15000 });
+  await page.waitForTimeout(5000);
+  await page.mouse.click(960, 380);
+  await page.waitForTimeout(1600);
+  await page.mouse.click(720, 230);
+  await expect(page).toHaveURL(/\/works\/resources-/);
+  await page.locator(".detail-back").click();
+  await expect(page).toHaveURL(/restore=gallery/);
+  await expect(page.locator(".gallery-theme-progress button.active")).toHaveText("资源", { timeout: 10000 });
+  await page.locator(".brand").click();
+  await expect(page.locator(".gallery-theme-progress button.active")).toHaveText("处境");
+});
+
 test("touch drag on artwork moves the collection without opening detail", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
@@ -93,19 +112,25 @@ test("touch drag on artwork moves the collection without opening detail", async 
   await context.close();
 });
 
-test("switching from a scrolled list preserves gallery composition", async ({ page }) => {
+test("collection remains in gallery mode after returning from works index", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${base}/themes/circumstances`, { waitUntil: "networkidle" });
-  await expect(page.locator(".rope-experience")).toHaveAttribute("data-scene-ready", "true");
-  await page.waitForTimeout(1200);
-  await page.getByRole("button", { name: "列表", exact: true }).click();
-  await page.locator(".collection-list-view").evaluate((element) => { element.scrollTop = 700; });
-  await page.getByRole("button", { name: "画廊", exact: true }).click();
-  await expect(page.locator(".rope-experience")).toHaveAttribute("data-scene-ready", "true");
-  await page.waitForTimeout(1300);
-  await page.screenshot({ path: "docs/audit/list-gallery-regression.png" });
-  const heading = await page.locator(".collection-heading").boundingBox();
-  expect(heading && heading.y > 0 && heading.height > 100).toBeTruthy();
+  await page.goto(`${base}/`, { waitUntil: "networkidle" });
+  await page.goto(`${base}/works`, { waitUntil: "networkidle" });
+  await expect(page.locator(".artwork-grid .artwork-card")).toHaveCount(35);
+  await page.locator(".header-nav").getByRole("link", { name: "关于展览", exact: true }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator(".about-section-label")).toHaveText(["展览缘起", "主题与理念", "展览章节", "创作与共建", "项目支持与合作", "观展信息"]);
+  await expect(page.locator(".about-page")).toContainText("为什么是蜂鸟");
+  await expect(page.locator(".about-page")).toContainText("春蕾科技女孩");
+  await expect(page.locator(".partner-item")).toHaveCount(6);
+  await page.locator(".page-back").click();
+  await expect(page).toHaveURL(/\/works$/);
+  await expect(page.locator(".works-page")).toBeVisible();
+  await page.locator(".page-back").click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".gallery-experience")).toBeVisible();
+  await expect(page.locator(".view-toggle")).toHaveCount(0);
+  await expect(page.locator(".header-info")).toHaveCount(0);
 });
 
 test("malformed session state does not break collection", async ({ page }) => {

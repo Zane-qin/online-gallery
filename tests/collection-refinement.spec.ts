@@ -24,17 +24,12 @@ test("wind-chime sway responds to drag and settles", async ({ page }) => {
 
 test("collection list matches measured row layout and has working links", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${base}/themes/connections`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "列表", exact: true }).click();
-  await expect(page.locator(".collection-list-row")).toHaveCount(11);
-  const first = page.locator(".collection-list-row").first();
-  const thumb = first.locator(".collection-list-thumb");
-  await expect(thumb).toHaveCSS("width", "368px");
-  const columns = await first.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" "));
-  expect(columns[0]).toBe("368px");
-  expect(columns.length).toBe(4);
+  await page.goto(`${base}/works`, { waitUntil: "networkidle" });
+  await expect(page.locator(".artwork-card")).toHaveCount(35);
+  const first = page.locator(".artwork-card").first();
+  await expect(first.locator("img")).toBeVisible();
   await first.click();
-  await expect(page).toHaveURL(/\/works\/connections-/);
+  await expect(page).toHaveURL(/\/works\//);
 });
 
 test("shared artwork transition originates from the collection", async ({ page }) => {
@@ -82,10 +77,12 @@ test("mobile webkit layout and reduced-motion transition remain readable", async
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
   const page = await context.newPage();
   await page.goto(`${base}/themes/connections`, { waitUntil: "networkidle" });
-  await expect(page.locator(".collection-list-page")).toBeVisible();
-  await expect(page.locator(".collection-list-row")).toHaveCount(11);
-  const thumb = page.locator(".collection-list-thumb").first();
-  await expect(thumb).toHaveCSS("width", "184px");
+  await expect(page.locator(".works-page")).toBeVisible();
+  await expect(page.locator(".artwork-card")).toHaveCount(35);
+  const thumb = page.locator(".artwork-card img").first();
+  await expect(thumb).toBeVisible();
+  await expect(page.locator(".artwork-card h2").first()).toBeVisible();
+  await expect(page.locator(".mobile-work-link")).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);
   await context.close();

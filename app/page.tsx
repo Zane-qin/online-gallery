@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArtworkList } from "@/components/ArtworkList";
 import { artworks, themes } from "@/content/exhibition";
@@ -7,7 +8,7 @@ import { GalleryExperience } from "@/components/GalleryExperience";
 export default function Home() {
   return (
     <>
-      <GalleryExperience />
+      <Suspense fallback={<div className="scene-loading"><Hummingbird /><span>正在打开画廊</span></div>}><GalleryExperience /></Suspense>
       <div className="gallery-list-view">
         <section className="home-intro">
           <span className="eyebrow">A HUMMINGBIRD’S JOURNEY</span>

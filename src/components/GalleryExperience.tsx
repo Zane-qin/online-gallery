@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import * as THREE from "three";
 import { artworks, themes } from "@/content/exhibition";
@@ -41,10 +41,10 @@ function plaqueTexture(title: string, subtitle: string, count: number) {
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; return texture;
 }
 
-function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onActive, reduced }: {
+function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onActive, onProgress, reduced }: {
   walk: React.MutableRefObject<Walk>; dragged: React.MutableRefObject<boolean>; focused: Focus; interrupted: React.MutableRefObject<boolean>;
   restoreFocus: GalleryReturn | null;
-  onFocus: (value: Focus) => void; onActive: (index: number) => void; reduced: boolean;
+  onFocus: (value: Focus) => void; onActive: (index: number) => void; onProgress: (progress: number) => void; reduced: boolean;
 }) {
   const { camera, pointer, gl } = useThree();
   const router = useRouter();
@@ -89,8 +89,9 @@ function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onA
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 30); const w = walk.current; const now = performance.now(); const entrance = start.current;
-    // First visit starts directly at the first artwork; no entrance sweep.
-    if (interrupted.current) { entrance.phase = "done"; w.at = w.target; }
+    // A click or drag only ends the entrance animation. It must never snap
+    // the camera's current angle to its destination; always travel from here.
+    if (interrupted.current) entrance.phase = "done";
     if (focused) { entrance.phase = "done"; w.target = w.at; w.moved = 0; }
     if (entrance.phase === "wait" && (reduced || now - entrance.at > 1800)) { entrance.phase = "run"; entrance.at = now; }
     if (entrance.phase === "run") {
@@ -144,6 +145,7 @@ function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onA
       }
     }
     const selectedSlot = clamp(Math.round((angle + .25) / STEP), 0, SLOTS.length - 1);
+    onProgress(clamp((angle + .25) / ((SLOTS.length - 1) * STEP), 0, 1));
     const selected = themes.findIndex((item) => item.slug === SLOTS[selectedSlot].theme.slug);
     if (selected !== active.current) { active.current = selected; onActive(selected); }
     for (let slot = 0; slot < 15; slot++) {
@@ -229,7 +231,17 @@ function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onA
 }
 
 export function GalleryExperience() {
-  const walk = useRef<Walk>({ at: 0, target: 0, moved: 0 });
+  const searchParams = useSearchParams();
+  const [initialWalk] = useState<Walk>(() => {
+    let at = 0;
+    try {
+      const restoring = searchParams.get("restore") === "gallery" && sessionStorage.getItem("mini-goose:restore-gallery") === "1";
+      const saved = restoring ? JSON.parse(sessionStorage.getItem("mini-goose:gallery-return") || "null") : null;
+      if (saved && Number.isFinite(saved.position)) at = saved.position;
+    } catch { /* a normal visit starts at the first theme */ }
+    return { at, target: at, moved: 0 };
+  });
+  const walk = useRef<Walk>(initialWalk);
   const dragged = useRef(false);
   const interrupted = useRef(false);
   const drag = useRef<{ id: number; x: number; y: number; t: number; v: number; touch: boolean } | null>(null);
@@ -237,31 +249,42 @@ export function GalleryExperience() {
   const [focused, setFocused] = useState<Focus>(null);
   const [restoreFocus, setRestoreFocus] = useState<GalleryReturn | null>(null);
   const [active, setActive] = useState(0);
-  const [view, setView] = useState("gallery");
   const [reduced, setReduced] = useState(false);
   const theme = themes[active];
+  const progress = useRef<HTMLDivElement>(null);
+  const onProgress = (value: number) => { progress.current?.style.setProperty("--walk-progress", String(value)); };
+  useEffect(() => {
+    if (searchParams.get("restore") === "gallery") return;
+    sessionStorage.removeItem("mini-goose:gallery-return");
+    sessionStorage.removeItem("mini-goose:gallery-origin");
+    sessionStorage.removeItem("mini-goose:gallery-open");
+    walk.current.at = 0;
+    walk.current.target = 0;
+    interrupted.current = true;
+    const frame = requestAnimationFrame(() => {
+      setFocused(null);
+      setRestoreFocus(null);
+      setActive(0);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [searchParams]);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setView(document.documentElement.dataset.view || "gallery");
       setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     });
     try {
-      const saved = JSON.parse(sessionStorage.getItem("mini-goose:gallery-return") || "null");
-      if (saved && Number.isFinite(saved.position)) {
-        walk.current.at = saved.position;
-        walk.current.target = saved.position;
+      const restoring = searchParams.get("restore") === "gallery" && sessionStorage.getItem("mini-goose:restore-gallery") === "1";
+      sessionStorage.removeItem("mini-goose:restore-gallery");
+      const saved = restoring ? JSON.parse(sessionStorage.getItem("mini-goose:gallery-return") || "null") : null;
+      if (saved && Number.isFinite(saved.position) && (saved.wall === "outer" || saved.wall === "inner")) {
         interrupted.current = true;
-        if (saved.wall === "outer" || saved.wall === "inner") requestAnimationFrame(() => setRestoreFocus(saved));
-        const previousScroll = document.documentElement.style.scrollBehavior;
-        document.documentElement.style.scrollBehavior = "auto";
-        window.scrollTo(0, 0);
-        document.documentElement.style.scrollBehavior = previousScroll;
+        requestAnimationFrame(() => setRestoreFocus(saved));
       }
+      sessionStorage.removeItem("mini-goose:gallery-origin");
+      sessionStorage.removeItem("mini-goose:gallery-open");
     } catch { /* invalid state falls back to the beginning */ }
-    const change = () => setView(document.documentElement.dataset.view || "gallery");
-    window.addEventListener("view-mode-change", change);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("view-mode-change", change); };
-  }, []);
+    return () => cancelAnimationFrame(frame);
+  }, [searchParams]);
   useEffect(() => {
     const node = host.current;
     if (!node) return;
@@ -273,12 +296,17 @@ export function GalleryExperience() {
     };
     node.addEventListener("wheel", wheel, { passive: false });
     return () => node.removeEventListener("wheel", wheel);
-  }, [view]);
+  }, []);
   function goTheme(index: number) {
     const next = SLOTS.findIndex((slot) => slot.theme.slug === themes[index].slug);
-    walk.current.target = next * STEP - .3; walk.current.moved = performance.now(); interrupted.current = true; setFocused(null);
+    // Explicit navigation owns the walk from now on. Cancel both the old
+    // destination and idle drift, so the camera only moves toward this theme.
+    walk.current.target = walk.current.at;
+    walk.current.moved = performance.now();
+    walk.current.target = next * STEP - .3;
+    interrupted.current = true;
+    setFocused(null);
   }
-  if (view === "list") return null;
   return (
     <section ref={host} className="gallery-experience" aria-label="四主题三维展厅"
       onPointerDown={(event) => { if ((event.target as HTMLElement).closest("a,button")) return; if (!drag.current) { drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp, v: 0, touch: event.pointerType !== "mouse" }; dragged.current = false; } }}
@@ -289,10 +317,13 @@ export function GalleryExperience() {
       onKeyDown={(event) => { if (["ArrowRight", "ArrowDown", "ArrowUp"].includes(event.key)) walk.current.target += 2 * STEP; if (event.key === "ArrowLeft") walk.current.target -= 2 * STEP; walk.current.moved = performance.now(); }}
       tabIndex={0}
     >
-      <div className="gallery-canvas"><Canvas camera={{ far: 60, fov: 62, near: .1, position: [0, 1.55, 9.7] }} dpr={[1, 2]} flat gl={{ antialias: true }} fallback={<div>当前设备不支持三维展厅，请使用列表浏览。</div>}><Scene walk={walk} dragged={dragged} focused={focused} interrupted={interrupted} restoreFocus={restoreFocus} onFocus={setFocused} onActive={setActive} reduced={reduced} /></Canvas></div>
-      <div className="gallery-title-block"><span className="eyebrow">YOU ARE WALKING PAST</span><h1>{theme.title}</h1><p className="gallery-subtitle">{theme.subtitle}</p><Link href={`/themes/${theme.slug}`}>进入这个主题<span> →</span></Link></div>
-      <div className="gallery-controls"><div className="gallery-arrows"><button aria-label="上一主题" disabled={active === 0} onClick={() => goTheme(active - 1)}>←</button><button aria-label="下一主题" disabled={active === themes.length - 1} onClick={() => goTheme(active + 1)}>→</button></div><p>{focused ? "再次点击作品，阅读它的故事" : "滚动或拖拽，缓缓前行"}<br /><span>{focused ? "按 ESC 退后一步" : "点击作品，可以靠近一点"}</span></p></div>
-      <div className="gallery-progress" aria-label={`当前主题 ${active + 1}，共四主题`}>{themes.map((item, index) => <button key={item.slug} className={index === active ? "active" : ""} onClick={() => goTheme(index)} aria-label={`前往${item.title}`}><span>{item.number}</span><i /></button>)}</div>
+      <div className="gallery-canvas"><Canvas camera={{ far: 60, fov: 62, near: .1, position: [0, 1.55, 9.7] }} dpr={[1, 2]} flat gl={{ antialias: true }} fallback={<div>当前设备不支持三维展厅，请使用列表浏览。</div>}><Scene walk={walk} dragged={dragged} focused={focused} interrupted={interrupted} restoreFocus={restoreFocus} onFocus={setFocused} onActive={setActive} onProgress={onProgress} reduced={reduced} /></Canvas></div>
+      <div className="gallery-title-block"><span className="eyebrow">YOU ARE WALKING PAST</span><p className="gallery-subtitle">{theme.subtitle}</p><Link href={`/themes/${theme.slug}`}>进入这个主题<span> →</span></Link></div>
+      <div className="gallery-controls"><div className="gallery-arrows"><button aria-label="上一主题" disabled={active === 0} onClick={() => goTheme(active - 1)}>←</button><button aria-label="下一主题" disabled={active === themes.length - 1} onClick={() => goTheme(active + 1)}>→</button></div><p>{focused ? "再次点击作品，阅读它的故事" : "滑动或拖拽，走过四个主题展厅"}<br /><span>{focused ? "按 ESC 退后一步" : "点击作品，可以靠近一点"}</span></p></div>
+      <nav ref={progress} className="gallery-theme-progress" aria-label={`展厅游览进度：当前${theme.title}，第${active + 1}个主题，共四个主题`}>
+        <div className="gallery-theme-track" aria-hidden="true"><i /></div>
+        {themes.map((item, index) => <button key={item.slug} className={index === active ? "active" : ""} onClick={() => goTheme(index)} aria-current={index === active ? "step" : undefined} aria-label={`前往${item.title}展厅`}><strong>{item.title}</strong></button>)}
+      </nav>
       <div className="gallery-bird"><Hummingbird /><span>{theme.number} / 04</span></div>
     </section>
   );

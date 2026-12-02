@@ -77,7 +77,11 @@
     ".build-cursor-verified/types/**/*.ts",
     ".build-cursor-verified/dev/types/**/*.ts",
     ".build-quality-recheck/types/**/*.ts",
-    ".build-quality-recheck/dev/types/**/*.ts"
+    ".build-quality-recheck/dev/types/**/*.ts",
+    ".next-dev/types/**/*.ts",
+    ".next-dev/dev/types/**/*.ts",
+    ".build-release-current/types/**/*.ts",
+    ".build-release-current/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

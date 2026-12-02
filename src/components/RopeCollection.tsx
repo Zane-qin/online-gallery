@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import * as THREE from "three";
 import type { Artwork, Theme } from "@/content/exhibition";
+import { CollectionBackLink } from "./CollectionBackLink";
 
 const modulo = (value: number, total: number) => ((value % total) + total) % total;
 const random = (seed: number) => { const value = Math.sin(seed * 127.1) * 43758.5453; return value - Math.floor(value); };
@@ -287,8 +288,7 @@ export function RopeCollection({ theme, items }: { theme: Theme; items: Artwork[
   const run = useRef({ pos: 0, vel: 0 });
   const host = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  const [view, setView] = useState("gallery");
-  const [sceneRevision, setSceneRevision] = useState(0);
+  const [sceneRevision] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [sway, setSway] = useState(true);
   const [swayAmount, setSwayAmount] = useState(0);
@@ -337,7 +337,6 @@ export function RopeCollection({ theme, items }: { theme: Theme; items: Artwork[
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setView(document.documentElement.dataset.view || "gallery");
       const saved = Number(sessionStorage.getItem(`mini-goose:scene:${theme.slug}`) || 0);
       target.current = saved;
       run.current.pos = saved;
@@ -350,14 +349,6 @@ export function RopeCollection({ theme, items }: { theme: Theme; items: Artwork[
     });
     return () => cancelAnimationFrame(frame);
   }, [items.length, theme.slug]);
-  useEffect(() => {
-    const change = () => {
-      setView(document.documentElement.dataset.view || "gallery");
-      setSceneRevision((revision) => revision + 1);
-    };
-    window.addEventListener("view-mode-change", change);
-    return () => window.removeEventListener("view-mode-change", change);
-  }, []);
   useEffect(() => {
     let frame = 0;
     let previous = performance.now();
@@ -380,7 +371,7 @@ export function RopeCollection({ theme, items }: { theme: Theme; items: Artwork[
     };
     node.addEventListener("wheel", wheel, { passive: false });
     return () => node.removeEventListener("wheel", wheel);
-  }, [view]);
+  }, []);
 
   function openArtwork(index: number, mesh?: THREE.Mesh, sourceCamera?: THREE.Camera) {
     const item = items[index];
@@ -402,7 +393,6 @@ export function RopeCollection({ theme, items }: { theme: Theme; items: Artwork[
     event.preventDefault(); openArtwork(active);
   }
 
-  if (view === "list") return null;
   return <section ref={host} className="rope-experience" aria-label={`${theme.title}主题作品`} aria-busy={!sceneReady} data-scene-ready={sceneReady}
     onPointerDown={(event) => { if ((event.target as HTMLElement).closest("a,button")) return; suppressClick.current = false; drag.current = { x: event.clientX, v: 0, moved: 0, touch: event.pointerType !== "mouse" }; if (event.pointerType !== "mouse") event.currentTarget.setPointerCapture(event.pointerId); }}
     onPointerMove={(event) => { const current = drag.current; if (!current) return; const delta = event.clientX - current.x; current.x = event.clientX; current.v = delta; current.moved += Math.abs(delta); if (current.moved >= 6) suppressClick.current = true; target.current += (current.touch ? -1 : -1) * delta / 210; }}
@@ -421,7 +411,7 @@ export function RopeCollection({ theme, items }: { theme: Theme; items: Artwork[
     }} tabIndex={0}
   >
     <div className="collection-heading" ref={headingRef}>
-      <Link href="/">← 全部主题</Link>
+      <CollectionBackLink />
       <h1>{theme.title}<span>{theme.subtitle}</span></h1>
       <p className={expanded ? "expanded" : ""}>{theme.description} {expanded && theme.note}</p>
       <button className="read-more" onClick={() => setExpanded(!expanded)}>{expanded ? "收起 −" : "阅读更多 +"}</button>

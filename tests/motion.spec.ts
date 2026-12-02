@@ -18,7 +18,7 @@ test("wheel and drag stay inside gallery and canvas artwork opens detail", async
   await page.mouse.up();
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => scrollY)).toBe(0);
-  await expect(page.locator(".gallery-title-block h1")).toBeVisible();
+  await expect(page.locator(".gallery-theme-progress button.active")).toBeVisible();
   await page.waitForTimeout(7000);
   await page.mouse.click(960, 380);
   await expect(page.locator(".gallery-controls")).toContainText("再次点击作品");
