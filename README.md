@@ -18,6 +18,8 @@
 
 ## 本地运行
 
+**请直接运行本仓库，不要只参考截图另建一个 HTML 页面。** 首页是真实的三维展厅，必须使用下面的 Next.js 启动方式；直接双击 HTML 或使用其他静态端口，不是本项目的页面。
+
 需要 Node.js 22 或更新版本。
 
 ```bash
@@ -25,7 +27,11 @@ npm ci
 npm run dev
 ```
 
-打开 `http://localhost:3000`。
+打开 **`http://localhost:3000`**，首页应直接进入【处境】三维展厅。作品页为 `http://localhost:3000/works`。
+
+仓库已包含 `public/artworks/` 下 **33 张独立 JPG 作品图**，无需从公众号重新分割。`src/content/exhibition.ts` 中的每件作品分别引用对应图片，主页通过 `GalleryExperience.tsx` 加载到三维展墙，主题页通过 `RopeCollection.tsx` 以悬挂方式展示。
+
+如果页面效果与线上版本不同，请先检查：是否运行了本仓库、是否执行了 `npm ci`、浏览器是否访问 `localhost:3000`，并保存终端报错和页面截图后再排查。
 
 生产构建：
 
