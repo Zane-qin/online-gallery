@@ -14,7 +14,7 @@ export function SiteHeader() {
         <Link href="/about">关于展览</Link>
         <Link href="/messages">留言</Link>
       </nav>
-      <div className="mobile-header-links"><Link className="mobile-work-link" href="/works">作品</Link><Link href="/messages">留言</Link></div>
+      <div className="mobile-header-links"><Link className="mobile-work-link" href="/works">作品</Link><Link href="/about">关于</Link><Link href="/messages">留言</Link></div>
     </header>
   );
 }

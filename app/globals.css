@@ -387,13 +387,13 @@ html[data-view="list"] .gallery-list-view, html[data-view="list"] .collection-li
   .detail-related img { height: 140px; }
 }
 @media (max-width: 800px) {
-  .site-header { height: 59px; gap: 20px; }
+  .site-header { height: 59px; gap: 20px; padding-left: 16px; padding-right: 16px; }
   .brand svg { width: 34px; }
   .brand span { font-size: 16px; white-space: nowrap; }
   .header-info { display: none; }
   .site-header { gap: 12px; }
   .header-nav { display: none; }
-  .mobile-header-links { display: flex; align-items: center; gap: 18px; margin-left: auto; font-size: 12px; }
+  .mobile-header-links { display: flex; align-items: center; gap: 13px; margin-left: auto; font-size: 11px; white-space: nowrap; }
   .mobile-work-link { display: block; padding: 8px 0; font-size: 12px; }
   .header-info { margin-right: 132px; font-size: 10px; }
   .view-toggle { top: 12px; }
