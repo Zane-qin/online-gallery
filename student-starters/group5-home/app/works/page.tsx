@@ -20,7 +20,7 @@ export default function WorksPage() {
           const items = artworks.filter((work) => work.theme === theme.slug);
           const cover = items[0];
           return <Link className="theme-index-row" key={theme.slug} href={`/themes/${theme.slug}`}>
-            <span className="theme-index-image"><Image src={cover.image} alt={`${theme.title}主题代表画作：${cover.title}`} width={cover.width} height={cover.height} sizes="(max-width: 640px) 100vw, 40vw" /></span>
+            <span className="theme-index-image"><Image src={cover?.image || "/artworks/empty.jpg"} alt={cover ? `${theme.title}主题代表画作：${cover.title}` : `${theme.title}主题图片`} width={cover?.width || 1200} height={cover?.height || 800} sizes="(max-width: 640px) 100vw, 40vw" /></span>
             <span className="theme-index-title"><strong>{theme.title}</strong><small>{theme.subtitle}</small></span>
             <span className="theme-index-meta"><span>{items.length} 件作品</span><i>→</i></span>
           </Link>;

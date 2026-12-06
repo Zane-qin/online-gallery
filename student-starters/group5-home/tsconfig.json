@@ -85,7 +85,15 @@
     ".build-group5-final/types/**/*.ts",
     ".build-group5-final/dev/types/**/*.ts",
     ".build-group5-blank/types/**/*.ts",
-    ".build-group5-blank/dev/types/**/*.ts"
+    ".build-group5-blank/dev/types/**/*.ts",
+    ".build-group5-empty/types/**/*.ts",
+    ".build-group5-empty/dev/types/**/*.ts",
+    ".build-group5-empty-final/types/**/*.ts",
+    ".build-group5-empty-final/dev/types/**/*.ts",
+    ".build-group5-zero/types/**/*.ts",
+    ".build-group5-zero/dev/types/**/*.ts",
+    ".build-upload-group5/types/**/*.ts",
+    ".build-upload-group5/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

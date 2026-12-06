@@ -8,7 +8,10 @@ import * as THREE from "three";
 import { artworks, themes } from "@/content/exhibition";
 import { Hummingbird } from "./Hummingbird";
 
-const SLOTS = themes.flatMap((theme) => artworks.filter((work) => work.theme === theme.slug).map((work, index) => ({ work, theme, index })));
+const SLOTS: SlotEntry[] = themes.flatMap((theme): SlotEntry[] => {
+  const items = artworks.filter((work) => work.theme === theme.slug);
+  return items.length ? items.map((work, index) => ({ work, theme, index })) : Array.from({ length: 9 }, (_, index) => ({ work: null, theme, index: -1 }));
+});
 const STEP = 2.5 / 12;
 // Inner-wall pieces are sparse and never reuse the outer wall's artwork.
 const INNER_ART = themes.map((theme) => artworks.filter((work) => work.theme === theme.slug).slice(2, 5));
@@ -17,6 +20,9 @@ const wrap = (value: number, total: number) => ((value % total) + total) % total
 type Walk = { at: number; target: number; moved: number };
 type Focus = { object: THREE.Mesh; index: number; slot: number; wall: "outer" | "inner"; at: number } | null;
 type GalleryReturn = { position: number; theme: string; wall: "outer" | "inner"; slot: number; index: number };
+
+const EMPTY_TEXTURE = "/artworks/empty.jpg";
+type SlotEntry = { work: (typeof artworks)[number] | null; theme: (typeof themes)[number]; index: number };
 
 function labelTexture(title: string, artist: string, theme: string) {
   const canvas = document.createElement("canvas");
@@ -67,7 +73,7 @@ function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onA
     if (cached) return cached;
     const next = loader.load(src); next.colorSpace = THREE.SRGBColorSpace; next.anisotropy = 4; textureMap.current.set(src, next); return next;
   };
-  const labelMap = useMemo(() => new Map(SLOTS.map(({ work, theme }) => [work.id, labelTexture(work.title, work.artist, theme.title)])), []);
+  const labelMap = useMemo(() => new Map(artworks.map((work) => [work.id, labelTexture(work.title, work.artist, themes.find((theme) => theme.slug === work.theme)?.title || "")])), []);
   const plaques = useMemo(() => themes.map((theme) => plaqueTexture(theme.title, theme.subtitle, artworks.filter((work) => work.theme === theme.slug).length)), []);
   const glow = useMemo(() => {
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = 256;
@@ -133,14 +139,14 @@ function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onA
       const angleAt = index * STEP;
       group.position.set(11.97 * Math.sin(angleAt), 0, 11.97 * Math.cos(angleAt)); group.rotation.y = angleAt + Math.PI;
       const art = artRefs.current[slot]; if (!art) continue;
-      const ratio = entry ? clamp(entry.work.width / entry.work.height, .55, 1.5) : 1;
+      const ratio = entry?.work ? clamp(entry.work.width / entry.work.height, .55, 1.5) : 1;
       const height = isPlaque ? 1.44 : 1.45;
       art.scale.set(height * ratio, height, 1); art.position.y = isPlaque ? 1.55 : 1.6;
       const material = art.material as THREE.MeshBasicMaterial;
-      material.map = isPlaque ? plaques[themeIndex] : entry ? texture(entry.work.image) : plaques[themeIndex]; material.needsUpdate = true;
+      material.map = entry?.work ? texture(entry.work.image) : texture(EMPTY_TEXTURE); material.needsUpdate = true;
       const label = labels.current[slot]; if (label) {
-        label.visible = !!entry && !isPlaque;
-        (label.material as THREE.MeshBasicMaterial).map = entry ? labelMap.get(entry.work.id)! : null;
+        label.visible = !!entry?.work;
+        (label.material as THREE.MeshBasicMaterial).map = entry?.work ? labelMap.get(entry.work.id)! : null;
         label.position.set(-height * ratio / 2 + .25, 1.6 - height / 2 - .225, .035);
       }
     }
@@ -181,7 +187,7 @@ function Scene({ walk, dragged, focused, interrupted, restoreFocus, onFocus, onA
     event.stopPropagation(); if (dragged.current) return;
     const index = slots.current[slot]; if (index < 0 || index >= SLOTS.length) return;
     const entry = SLOTS[index];
-    if (entry.index === -1) { router.push(`/themes/${entry.theme.slug}`); return; }
+    if (!entry.work) { router.push(`/themes/${entry.theme.slug}`); return; }
     const object = artRefs.current[slot]!;
     if (focused?.object === object) {
       sessionStorage.setItem("mini-goose:gallery-return", JSON.stringify({ position: walk.current.at, theme: entry.theme.slug, wall: "outer", slot, index }));
