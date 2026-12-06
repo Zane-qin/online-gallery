@@ -74,3 +74,11 @@ npx playwright test
 ## 内容与素材
 
 当前示例包含《一只蜂鸟的穿行》展览相关图片、署名与策展文字。代码公开不代表其中的图片、文字或署名可以任意再分发；公开部署、转载或用于其他项目前，请确认相应素材的使用授权，并妥善处理个人信息。
+
+## 学生分组使用
+
+- **完整网站**：仓库根目录，保留完整首页、四个主题和原始作品资料。
+- **第 1–4 组**：使用 [`student-starters/group-theme/`](student-starters/group-theme/)，每组复制该目录，独立制作本组主题网站。
+- **第 5 组**：使用 [`student-starters/group5-home/`](student-starters/group5-home/)，负责首页、四个导航与整站合并。
+
+各目录都可以独立运行：进入对应目录后，执行 `npm install`，再执行 `npm run dev`，打开 `http://localhost:3000`。请先阅读目录内的 README，不要修改其他组的内容。
