@@ -17,6 +17,7 @@ student-starters/*/.next-dev/
 student-starters/*/next-env.d.ts
 DepthGallery/
 codrops-depth-gallery-main*
+tools/
 next-env.d.ts
 .next/
 out/
