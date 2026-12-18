@@ -12,6 +12,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN" data-view="gallery" data-scroll-behavior="smooth">
+      <head>
+        <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js" />
+      </head>
       <body>
         <a className="skip-link" href="#main">跳至主要内容</a>
         <SiteHeader />

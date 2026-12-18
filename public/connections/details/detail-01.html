@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>四季之链 — 连接｜一只蜂鸟的探寻</title>
+<link rel="preload" href="fonts/NotoSerifSC-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CormorantGaramond-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Noto Serif SC';src:url('fonts/NotoSerifSC-Medium.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:'Noto Serif SC';src:url('fonts/NotoSerifSC-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('fonts/CormorantGaramond-Medium.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+*,*::after,*::before{box-sizing:border-box}
+:root{
+  font-size:93.75%;
+  --color-text:rgb(0 0 0 / 50%);
+  --color-strong:rgb(0 0 0 / 88%);
+  --color-accent:#e23e1d;
+  --color-bg:#ffffff;
+  --color-line:rgb(0 0 0 / 12%);
+  --color-link:rgb(0 0 0 / 70%);
+  --color-link-hover:#000;
+  --color-hero:var(--color-strong);
+  --color-frame:#7fdcea;
+  --font:'Noto Serif SC','Songti SC','SimSun','Cormorant Garamond','Times New Roman',serif;
+  --font-display:'Cormorant Garamond','Noto Serif SC','Songti SC','SimSun','Times New Roman',serif;
+  --margin:15px;--gutter:15px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --bg-light:rgb(120 130 145 / 8%);
+  --bg-light-soft:rgb(120 130 145 / 3%);
+  --bg-shade:rgb(120 130 145 / 5%);
+  --bg-layers:radial-gradient(ellipse at 50% 0%,var(--bg-light) 0%,var(--bg-light-soft) 35%,transparent 60%),
+              radial-gradient(ellipse at 10% 100%,var(--bg-shade) 0%,transparent 50%);
+  --grain-opacity:0.35;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--color-text);background-color:var(--color-bg);font-family:var(--font);font-weight:400;font-size:0.8667rem;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;animation:pageIn .7s ease both}
+@keyframes pageIn{from{opacity:0}}
+body.is-leaving{opacity:0;transition:opacity .26s ease}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--bg-layers);background-repeat:no-repeat}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(grain.png) repeat;background-size:384px;opacity:var(--grain-opacity)}
+a{text-decoration:none;color:var(--color-link);cursor:pointer}
+a:hover{color:var(--color-link-hover)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--color-link-hover);outline-offset:2px}
+main{padding:30px var(--margin) 0;overflow-x:clip}
+
+/* progress bar */
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:3000;pointer-events:none}
+.progress span{display:block;height:100%;background:var(--color-accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .12s linear}
+
+/* frame */
+.frame{display:grid;grid-template-columns:100%;column-gap:var(--gutter);position:relative;z-index:1000;grid-template-areas:'title' 'links' 'demos';row-gap:0.5rem;justify-items:start;pointer-events:none}
+.frame a{pointer-events:auto}
+.frame a,.end__top{position:relative;overflow:hidden;white-space:nowrap}
+.frame a::before,.end__top::before{content:'';height:1px;width:100%;background:currentColor;position:absolute;left:0;top:92%;transition:transform .3s;transform-origin:0% 50%}
+.frame a:hover::before,.end__top:hover::before{transform:scaleX(0);transform-origin:100% 50%}
+.frame__title{grid-area:title;margin:0;font-size:1.6rem;font-weight:600;letter-spacing:-.02em;color:var(--color-strong)}
+.frame__title a{color:inherit}
+.frame__title-sub{color:var(--color-accent);font-weight:400}
+.frame__links,.frame__demos{display:flex;flex-wrap:wrap;gap:0 1rem}
+.frame__links{grid-area:links}
+.frame__demos{grid-area:demos;font-variant-numeric:tabular-nums}
+.frame__demos a[aria-current='true']{color:var(--color-accent);font-weight:700}
+.end{display:flex;align-items:flex-end;padding:30px 0;border-top:1px solid var(--color-line)}
+.end__top{color:var(--color-strong)}
+
+/* reveal + split text */
+[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+[data-reveal].is-in{opacity:1;transform:none}
+.split-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.08em 0 .14em;margin:-.08em 0 -.14em}
+.split-char,.split-word{display:inline-block;transform:translateY(118%);transition:transform .95s var(--ease);transition-delay:var(--d,0s)}
+.is-in .split-char,.is-in .split-word{transform:none}
+
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:2000;background:rgba(12,12,14,.95);display:none;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));cursor:zoom-out;opacity:0;transition:opacity .3s ease}
+.lightbox.is-open{display:flex;opacity:1}
+.lightbox img{max-width:100%;max-height:92vh;object-fit:contain;border-radius:3px;transform:scale(.96);transition:transform .45s var(--ease)}
+.lightbox.is-open img{transform:none}
+.lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:18px;background:none;border:0;color:#fff;font-size:38px;line-height:1;cursor:pointer;padding:4px 10px}
+
+@media screen and (min-width:53em){
+  :root{--margin:30px;--gutter:30px}
+  .frame{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:'title title title demos demos demos demos demos demos . . .' 'links links links demos demos demos demos demos demos . . .';align-items:start}
+  .frame__demos{justify-self:center;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body{animation:none}
+  [data-reveal]{opacity:1;transform:none;transition:none}
+  .split-char,.split-word{transform:none;transition:none}
+  .lightbox,.lightbox img{transition:none}
+}
+
+.work{display:grid;grid-template-columns:100%;column-gap:var(--gutter);row-gap:40px;padding:20px 0 90px;min-height:80svh}
+.work__head{display:grid;row-gap:.9rem}
+.work__title{margin:0;font-size:clamp(1.5rem,2.4vw,1.85rem);font-weight:700;line-height:1.25;letter-spacing:-.02em;color:var(--color-strong);overflow-wrap:anywhere}
+.work__author{margin:0;font-size:clamp(1.02rem,1.5vw,1.22rem);font-weight:700;color:var(--color-strong)}
+
+.work__media{margin:0;display:flex;flex-direction:column;gap:.6rem}
+.work__media-inner{overflow:hidden;border:2px solid var(--color-frame);background:#fff;clip-path:inset(0 0 100% 0);transition:clip-path 1.15s var(--ease);transition-delay:var(--d,0s)}
+.work__media.is-in .work__media-inner{clip-path:inset(0)}
+.work__media-inner img{display:block;width:100%;height:auto;max-height:72svh;object-fit:contain;cursor:zoom-in;transform:translateY(var(--py,0px)) scale(1.12);transition:transform 1.6s var(--ease)}
+.work__media.is-in .work__media-inner img{transform:translateY(var(--py,0px)) scale(1)}
+.work__media-inner:hover img{transform:translateY(var(--py,0px)) scale(1.02);transition-duration:.5s}
+.work__media figcaption{font-size:.85rem;color:var(--color-text)}
+
+.work__text{font-size:1rem;line-height:1.6;color:var(--color-strong)}
+.work__label{margin:0 0 .5rem;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--color-accent)}
+.work__label--en{margin-top:1.6rem}
+.work__text p{margin:0}
+.work__text .en-desc{color:var(--color-text);font-size:.95em}
+
+.work__big{font-family:var(--font-display);font-weight:300;font-size:clamp(1.5rem,2.4vw,1.85rem);line-height:1.25;letter-spacing:-.03em;color:var(--color-strong);overflow-wrap:anywhere}
+.work__head .work__big{color:var(--color-text)}
+.work__titles{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:.35rem}
+.work__titles .work__title,.work__titles .work__big{min-width:0}
+.work__titles .work__big::before{content:'｜';margin:0 .85rem 0 .4rem;font-family:var(--font);font-weight:400;font-size:clamp(1.5rem,2.4vw,1.85rem);line-height:1;letter-spacing:0;color:rgb(0 0 0 / 32%)}
+.work__titles.is-stacked{flex-direction:column;align-items:flex-start}
+.work__titles.is-stacked .work__big::before{content:none}
+
+.work__nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:40px 0;border-top:1px solid var(--color-line)}
+.pager-card{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;padding:12px 14px;border:1px solid var(--color-line);border-radius:12px;background:#fff;white-space:normal;overflow:visible;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .3s}
+.pager-card::before{content:none}
+.pager-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgb(0 0 0 / 8%);border-color:rgb(0 0 0 / 28%)}
+.pager-card__thumb{display:none;width:76px;height:58px;flex:none;background:#f0f0f0;overflow:hidden;border-radius:8px}
+.pager-card__thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
+.pager-card:hover .pager-card__thumb img{transform:scale(1.08)}
+.pager-card__meta{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.pager-card__meta small{font-size:.75rem;color:var(--color-text);letter-spacing:.08em}
+.pager-card__meta b{font-size:.95rem;color:var(--color-strong);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.pager-card.next{align-items:flex-end;text-align:right}
+@media screen and (min-width:53em){
+  .work{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:52px}
+  .work__head{grid-column:2/12}
+  .work__media{grid-column:2/8;align-self:start}
+  .work__text{grid-column:8/12;font-size:1.1rem;align-self:start}
+  .work__nav{grid-column:2/-1;gap:var(--gutter);align-items:stretch}
+  .pager-card{flex-direction:row;align-items:center;gap:1rem;padding:14px}
+  .pager-card__thumb{display:block}
+  .pager-card.next{flex-direction:row-reverse}
+}
+@media(prefers-reduced-motion:reduce){
+  .work__media-inner{clip-path:none;transition:none}
+  .work__media-inner img{transform:none;transition:none}
+  .pager-card,.pager-card__thumb img{transition:none}
+}
+</style>
+<style>
+.back-gallery{position:fixed;top:max(14px,env(safe-area-inset-top));left:15px;z-index:1500;background:rgba(255,255,255,.92);border:1px solid rgb(0 0 0 / 14%);border-radius:999px;padding:8px 14px;color:rgb(0 0 0 / 78%);font-size:.9rem;font-weight:700;box-shadow:0 6px 20px rgb(0 0 0 / 6%)}
+.back-gallery:hover{color:#000}
+@media screen and (min-width:53em){.back-gallery{left:30px}}
+</style>
+<style>
+.fb{grid-column:1/-1;display:grid;row-gap:1.3rem;padding:40px 0;border-top:1px solid var(--color-line)}
+.fb__head{display:flex;align-items:baseline;flex-wrap:wrap;gap:.8rem}
+.fb__title{margin:0;font-size:1.05rem;font-weight:700;letter-spacing:.06em;color:var(--color-strong)}
+.fb__count{font-size:.8rem;color:var(--color-text)}
+.fb__like{justify-self:start;display:inline-flex;align-items:center;gap:.5rem;padding:10px 18px;border:1px solid var(--color-line);border-radius:999px;background:#fff;color:var(--color-strong);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:transform .3s var(--ease),border-color .3s,background-color .3s,color .3s}
+.fb__like:hover{transform:translateY(-2px);border-color:rgb(0 0 0 / 28%)}
+.fb__like.is-liked{border-color:var(--color-accent);color:var(--color-accent);background:rgb(226 62 29 / 6%)}
+.fb__like-icon{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;transition:fill .3s,transform .3s var(--ease)}
+.fb__like.is-liked .fb__like-icon{fill:currentColor;transform:scale(1.14)}
+.fb__like-num{font-variant-numeric:tabular-nums}
+.fb__form{display:grid;row-gap:.7rem}
+.fb__input,.fb__textarea{width:100%;padding:10px 12px;border:1px solid var(--color-line);border-radius:10px;background:#fff;color:var(--color-strong);font-family:inherit;font-size:.95rem;line-height:1.5;transition:border-color .25s}
+.fb__textarea{min-height:96px;resize:vertical}
+.fb__input:focus,.fb__textarea:focus{outline:none;border-color:rgb(0 0 0 / 45%)}
+.fb__row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.fb__msg{margin:0;font-size:.8rem;color:var(--color-accent);min-height:1.2em}
+.fb__submit{margin-left:auto;padding:9px 24px;border:0;border-radius:999px;background:var(--color-strong);color:#fff;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:opacity .3s,transform .3s var(--ease)}
+.fb__submit:hover{transform:translateY(-2px);opacity:.86}
+.fb__list{display:grid;row-gap:.8rem;margin:0;padding:0;list-style:none}
+.fb__item{padding:12px 14px;border:1px solid var(--color-line);border-radius:12px;background:#fff}
+.fb__meta{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.35rem}
+.fb__name{font-weight:700;font-size:.95rem;color:var(--color-strong);overflow-wrap:anywhere}
+.fb__time{font-size:.75rem;color:var(--color-text);margin-left:auto;white-space:nowrap}
+.fb__text{margin:0;font-size:.95rem;line-height:1.6;color:var(--color-strong);white-space:pre-wrap;overflow-wrap:anywhere}
+.fb__empty{margin:0;font-size:.9rem;color:var(--color-text)}
+@media screen and (min-width:53em){
+  .fb{grid-column:2/-1}
+}
+</style>
+<style>
+.theme-back{position:fixed;top:max(14px,env(safe-area-inset-top));left:calc(max(15px,env(safe-area-inset-left)) + 116px);z-index:1500;background:rgba(255,255,255,.94);border:1px solid rgb(0 0 0 / 14%);border-radius:999px;padding:8px 14px;color:rgb(0 0 0 / 78%);font-size:.9rem;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgb(0 0 0 / 6%)}
+.theme-back:hover{color:#000}
+@media screen and (min-width:53em){.theme-back{left:calc(max(30px,env(safe-area-inset-left)) + 116px)}}
+</style>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+</head>
+<body>
+
+<a class="back-gallery" href="../index.html">← 返回画廊</a>
+<a class="theme-back" href="/works">← 返回作品</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+<main id="top">
+  <article class="work">
+    <header class="work__head">
+      <div class="work__titles">
+        <h2 class="work__title" data-split="chars">四季之链</h2>
+        <div class="work__big" data-split="words">The Chain of Seasons</div>
+      </div>
+      <p class="work__author" data-split="chars">作者 小猫炸酱面</p>
+    </header>
+
+    <figure class="work__media" data-reveal>
+      <div class="work__media-inner">
+        <img src="artwork-01.webp" alt="四季之链" data-zoom="artwork-01.webp">
+      </div>
+      <figcaption>点击图片可全屏放大查看</figcaption>
+    </figure>
+
+    <div class="work__text">
+      <h3 class="work__label" data-reveal>作品说明</h3>
+      <p data-reveal style="--d:.05s">春花，盛夏，秋落，枯荣，形成了四季之链。四季循环往复，以时间作为纽带彼此相连。万物生长，凋零，生生不息。在有限的生命里，多去看看这个无限生长的世界吧！</p>
+      <h3 class="work__label work__label--en" data-reveal>Description</h3>
+      <p class="en-desc" data-reveal style="--d:.05s">Spring blossoms, high summer, autumn's falling leaves, withering and renewal form a chain of seasons. They return in cycles, linked by time. All things grow, fade and begin again. In our finite lives, let us see more of this endlessly growing world.</p>
+    </div>
+
+    <nav class="work__nav" aria-label="作品导航">
+      <a class="pager-card prev" href="detail-07.html" rel="prev">
+        <span class="pager-card__thumb"><img src="artwork-07.webp" alt="" loading="lazy"></span>
+        <span class="pager-card__meta"><small>← 上一幅</small><b>走出阴霾后，她终于看见世界的万般色彩</b></span>
+      </a>
+      <a class="pager-card next" href="detail-02.html" rel="next">
+        <span class="pager-card__thumb"><img src="artwork-02.webp" alt="" loading="lazy"></span>
+        <span class="pager-card__meta"><small>下一幅 →</small><b>多彩的神经元细胞</b></span>
+      </a>
+    </nav>
+
+    <section class="fb" aria-label="点赞与评论">
+      <div class="fb__head">
+        <h3 class="fb__title">点赞与评论</h3>
+        <span class="fb__count" data-fb-count>0 条评论</span>
+      </div>
+
+      <button class="fb__like" type="button" data-fb-like aria-pressed="false">
+        <svg class="fb__like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>点赞</span>
+        <span class="fb__like-num" data-fb-like-num>0</span>
+      </button>
+
+      <form class="fb__form" data-fb-form novalidate>
+        <input class="fb__input" type="text" name="name" maxlength="24" placeholder="昵称（可不填）" autocomplete="nickname">
+        <textarea class="fb__textarea" name="text" maxlength="500" placeholder="写下你的想法…" required></textarea>
+        <div class="fb__row">
+          <p class="fb__msg" data-fb-msg role="status" aria-live="polite"></p>
+          <button class="fb__submit" type="submit">发表评论</button>
+        </div>
+      </form>
+
+      <ul class="fb__list" data-fb-list></ul>
+      <p class="fb__empty" data-fb-empty>还没有评论，来写下第一条吧。</p>
+    </section>
+
+  </article>
+
+  <footer class="end"><a class="end__top" href="#top">回到顶部 ↑</a></footer>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大查看" aria-hidden="true">
+  <button class="lightbox-close" type="button" aria-label="关闭">&times;</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function(){
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* split text into masked chars / words */
+  function splitChars(el){
+    const text=el.textContent;
+    el.setAttribute('aria-label',text);
+    el.textContent='';
+    [...text].forEach((ch,i)=>{
+      const mask=document.createElement('span');mask.className='split-mask';mask.setAttribute('aria-hidden','true');
+      const inner=document.createElement('span');inner.className='split-char';
+      inner.textContent=(ch===' '?'\u00A0':ch);
+      inner.style.setProperty('--d',(i*0.05)+'s');
+      mask.appendChild(inner);el.appendChild(mask);
+    });
+  }
+  function splitWords(el){
+    const text=el.textContent.trim();
+    el.setAttribute('aria-label',text);
+    el.textContent='';
+    const words=text.split(/\s+/);
+    words.forEach((w,i)=>{
+      const mask=document.createElement('span');mask.className='split-mask';mask.setAttribute('aria-hidden','true');
+      const inner=document.createElement('span');inner.className='split-word';inner.textContent=w;
+      inner.style.setProperty('--d',(i*0.07)+'s');
+      mask.appendChild(inner);el.appendChild(mask);
+      if(i<words.length-1)el.appendChild(document.createTextNode(' '));
+    });
+  }
+  if(!reduce){
+    document.querySelectorAll('[data-split="chars"]').forEach(splitChars);
+    document.querySelectorAll('[data-split="words"]').forEach(splitWords);
+  }
+
+  /* 竖线只在中文与英文标题同行时显示；英文换行时不显示 */
+  const titlesBox=document.querySelector('.work__titles');
+  if(titlesBox){
+    const cn=titlesBox.querySelector('.work__title');
+    const en=titlesBox.querySelector('.work__big');
+    const syncSep=()=>{
+      titlesBox.classList.remove('is-stacked');
+      const cr=cn.getBoundingClientRect(),er=en.getBoundingClientRect();
+      const sameRow=Math.abs(er.top-cr.top)<cr.height*0.8;
+      if(!sameRow)titlesBox.classList.add('is-stacked');
+    };
+    syncSep();
+    window.addEventListener('resize',syncSep);
+    window.addEventListener('load',syncSep);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncSep);
+  }
+
+  /* reveal on scroll */
+  const els=document.querySelectorAll('[data-reveal],[data-split]');
+  if(reduce){els.forEach(el=>el.classList.add('is-in'));}
+  else{
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    els.forEach(el=>io.observe(el));
+  }
+
+  /* progress bar */
+  const bar=document.querySelector('.progress span');
+  if(bar){
+    let ticking=false;
+    const update=()=>{
+      const h=document.documentElement.scrollHeight-window.innerHeight;
+      bar.style.transform='scaleX('+(h>0?Math.min(window.scrollY/h,1):0)+')';
+      ticking=false;
+    };
+    window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+    update();
+  }
+
+  /* count up */
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target=parseInt(el.dataset.count,10)||0;
+    if(reduce){el.textContent=target;return;}
+    const io=new IntersectionObserver(es=>es.forEach(e=>{
+      if(!e.isIntersecting)return;
+      io.disconnect();
+      const start=performance.now(),dur=1300;
+      (function tick(now){
+        const p=Math.min((now-start)/dur,1);
+        el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
+        if(p<1)requestAnimationFrame(tick);
+      })(start);
+    }),{threshold:.5});
+    io.observe(el);
+  });
+
+  /* parallax */
+  const media=document.querySelector('.work__media-inner');
+  if(media&&!reduce){
+    let t=false;
+    const upd=()=>{
+      const r=media.getBoundingClientRect();
+      const off=((r.top+r.height/2-window.innerHeight/2)/window.innerHeight);
+      media.style.setProperty('--py',Math.max(-18,Math.min(18,off*-20)).toFixed(1)+'px');
+      t=false;
+    };
+    window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(upd);}},{passive:true});
+    upd();
+  }
+
+  /* soft page transitions */
+  document.querySelectorAll('a[href$=".html"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
+      const url=a.getAttribute('href');
+      if(!url||url.startsWith('http'))return;
+      e.preventDefault();
+      if(reduce){location.href=url;return;}
+      document.body.classList.add('is-leaving');
+      setTimeout(()=>{location.href=url;},260);
+    });
+  });
+  window.addEventListener('pageshow',()=>document.body.classList.remove('is-leaving'));
+})();
+
+(function(){
+  const box=document.getElementById('lightbox');
+  const boxImg=document.getElementById('lightbox-img');
+  const closeBtn=box.querySelector('.lightbox-close');
+  function open(src,alt){boxImg.src=src;boxImg.alt=alt;box.classList.add('is-open');box.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';closeBtn.focus();}
+  function close(){box.classList.remove('is-open');box.setAttribute('aria-hidden','true');document.body.style.overflow='';setTimeout(()=>{boxImg.src='';},300);}
+  document.querySelectorAll('[data-zoom]').forEach(el=>{el.addEventListener('click',()=>open(el.getAttribute('data-zoom'),el.alt||''));});
+  box.addEventListener('click',e=>{if(e.target===box||e.target===closeBtn)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('is-open'))close();});
+})();
+</script>
+<script>
+(function(){
+  var root=document.querySelector('.fb');
+  if(!root)return;
+  var KEY='gallery-feedback-v1';
+  var m=location.pathname.match(/detail-(\d+)\.html/);
+  var id=m?m[1]:'01';
+
+  function load(){
+    try{
+      var all=JSON.parse(localStorage.getItem(KEY)||'{}');
+      if(!all||typeof all!=='object')all={};
+      var it=all[id];
+      if(!it||typeof it!=='object')it={likes:0,liked:false,comments:[]};
+      if(!Array.isArray(it.comments))it.comments=[];
+      it.likes=parseInt(it.likes,10)||0;
+      it.liked=!!it.liked;
+      return {all:all,item:it};
+    }catch(e){
+      return {all:{},item:{likes:0,liked:false,comments:[]}};
+    }
+  }
+  function save(all){
+    try{localStorage.setItem(KEY,JSON.stringify(all));return true;}
+    catch(e){return false;}
+  }
+
+  var state=load();
+  var likeBtn=root.querySelector('[data-fb-like]');
+  var likeNum=root.querySelector('[data-fb-like-num]');
+  var form=root.querySelector('[data-fb-form]');
+  var msg=root.querySelector('[data-fb-msg]');
+  var list=root.querySelector('[data-fb-list]');
+  var empty=root.querySelector('[data-fb-empty]');
+  var count=root.querySelector('[data-fb-count]');
+
+  function pad(n){return n<10?'0'+n:''+n;}
+  function fmt(ts){
+    var d=new Date(ts);
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+
+  function renderLike(){
+    likeNum.textContent=String(state.item.likes);
+    likeBtn.classList.toggle('is-liked',state.item.liked);
+    likeBtn.setAttribute('aria-pressed',state.item.liked?'true':'false');
+  }
+
+  function renderComments(){
+    var cs=state.item.comments;
+    count.textContent=cs.length+' 条评论';
+    empty.style.display=cs.length?'none':'';
+    list.textContent='';
+    cs.forEach(function(c){
+      var li=document.createElement('li');
+      li.className='fb__item';
+      var meta=document.createElement('div');
+      meta.className='fb__meta';
+      var name=document.createElement('span');
+      name.className='fb__name';
+      name.textContent=c.name||'匿名访客';
+      var time=document.createElement('span');
+      time.className='fb__time';
+      time.textContent=fmt(c.t);
+      meta.appendChild(name);
+      meta.appendChild(time);
+      var text=document.createElement('p');
+      text.className='fb__text';
+      text.textContent=c.text;
+      li.appendChild(meta);
+      li.appendChild(text);
+      list.appendChild(li);
+    });
+  }
+
+  likeBtn.addEventListener('click',function(){
+    state.item.liked=!state.item.liked;
+    state.item.likes=Math.max(0,state.item.likes+(state.item.liked?1:-1));
+    state.all[id]=state.item;
+    if(!save(state.all)){msg.textContent='浏览器存储不可用，点赞未能保存。';}
+    else{msg.textContent='';}
+    renderLike();
+  });
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=(form.elements.name.value||'').trim().slice(0,24);
+    var text=(form.elements.text.value||'').trim().slice(0,500);
+    if(!text){msg.textContent='请先写下评论内容。';form.elements.text.focus();return;}
+    state.item.comments.unshift({name:name,t:Date.now(),text:text});
+    state.all[id]=state.item;
+    if(!save(state.all)){
+      state.item.comments.shift();
+      msg.textContent='浏览器存储不可用，评论未能保存。';
+      return;
+    }
+    msg.textContent='已发表。';
+    form.elements.text.value='';
+    renderComments();
+    setTimeout(function(){msg.textContent='';},2400);
+  });
+
+  renderLike();
+  renderComments();
+})();
+</script>
+</body>
+</html>

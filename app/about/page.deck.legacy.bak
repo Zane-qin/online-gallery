@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import "./about-deck.css";
+import { AboutDeck, type DeckSupportItem } from "@/components/AboutDeck";
+
+export const metadata: Metadata = {
+  title: "关于展览 · mini鹅线上画廊",
+  description: "一只蜂鸟的穿行 · 青少年行动与连接艺术展——沿着四个章节，看见走向自我、他人与世界连接的多样路径。",
+};
+
+// 每次请求都重新检查 logo 是否已放入 public/，新增素材后无需重新构建
+export const dynamic = "force-dynamic";
+
+const publicDir = path.join(process.cwd(), "public");
+
+function pickLogo(candidates: string[]) {
+  return candidates.find((candidate) => existsSync(path.join(publicDir, candidate.replace(/^\//, "")))) ?? null;
+}
+
+const support: DeckSupportItem[] = [
+  {
+    name: "600号画廊",
+    role: "项目支持",
+    logo: pickLogo(["/partners/600-gallery.jpg", "/partners/logo-gallery.jpg", "/logo-gallery.jpg"]),
+    wordmark: "600号",
+    isGallery: true,
+  },
+  {
+    name: "上海市精神卫生中心",
+    role: "项目支持",
+    logo: pickLogo(["/partners/logo-smhc.png", "/partners/logo-smhc.jpg", "/logo-smhc.png"]),
+    wordmark: "SMHC",
+  },
+  {
+    name: "腾讯 SSV",
+    role: "技术支持",
+    logo: pickLogo(["/partners/logo-ssv.png", "/partners/logo-ssv.jpg", "/logo-ssv.png"]),
+    wordmark: "SSV",
+  },
+  {
+    name: "腾讯公益慈善基金会",
+    role: "展览支持",
+    logo: pickLogo(["/partners/logo-charity.png", "/partners/logo-charity.jpg", "/logo-charity.png"]),
+    wordmark: "公益",
+  },
+];
+
+export default function AboutPage() {
+  return <AboutDeck support={support} />;
+}

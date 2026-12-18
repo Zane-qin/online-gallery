@@ -1,8 +1,7 @@
-import { MessageWall } from "@/components/MessageWall";
-import { PageBackLink } from "@/components/PageBackLink";
+import { StarWordsMessages } from "@/components/StarWordsMessages";
 
-export const metadata = { title: "留言 · mini鹅线上画廊" };
+export const metadata = { title: "留言 · 星语留言" };
 
 export default function MessagesPage() {
-  return <><PageBackLink /><MessageWall /></>;
+  return <StarWordsMessages />;
 }

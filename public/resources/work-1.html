@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>头脑花束 · 一只蜂鸟的穿行</title>
+  <meta name="description" content="头脑花束 —— 作者 UtsuMaker：画作承载深陷混沌时，对现实世界的无力，以及对精神世界的敬畏。" />
+  <link rel="stylesheet" href="https://use.typekit.net/pxn8wdc.css" />
+  <link rel="stylesheet" href="css/work.css?v=10" />
+<style>
+.theme-back{position:fixed;top:max(12px,env(safe-area-inset-top));left:calc(var(--gutter,15px) + 86px);z-index:80;background:rgba(255,255,255,.94);border:1px solid rgb(0 0 0 / 14%);border-radius:999px;padding:7px 13px;color:rgb(0 0 0 / 78%);font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:12px;font-weight:700;letter-spacing:.04em;text-decoration:none;box-shadow:0 6px 20px rgb(0 0 0 / 8%)}
+.theme-back:hover{color:#000}
+</style>
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<a class="theme-back" href="/works">← 返回作品</a>
+  <header class="work-bar">
+    <a class="work-bar__back" id="backLink" href="index.html"><i></i>返回</a>
+    <span class="work-bar__index font-alt">01 / 03</span>
+  </header>
+
+  <main class="work-single" data-work="1">
+    <figure class="work-single__art">
+      <img id="workArt" src="img/2.jpg" alt="头脑花束 · 黑底版本" fetchpriority="high" />
+      <figcaption class="work-single__cap" id="workCap">黑底版本</figcaption>
+    </figure>
+
+    <div class="work-single__info">
+      <h1 class="work-single__title">头脑花束</h1>
+      <p class="work-single__author">作者 / UtsuMaker</p>
+      <span class="work-single__rule"></span>
+      <span class="work-single__label">作品自述</span>
+      <div class="work-single__text">
+        <p>2025年6月底我完成这幅创作，画作承载我深陷混沌时，对现实世界的无力，以及对精神世界的敬畏。同年7月初，不堪精神折磨的我选择住院治疗，可天生难以适应人群的我，又迎来新一轮深重煎熬，这段经历至今仍是萦绕心灵的烙印与魔咒。</p>
+        <p>这幅画如同一束花，是献给过往日常的思维花束。呼应米津玄师《Paper Flower》歌词：「私は未だにあなたと渡すブーケを作る陰気なテサイナ一」。</p>
+        <p>我是孤僻阴郁、向众人递出花束的艺术家，也将它赠予脑中穿梭于思维迷宫的阿尔吉侬。身为流动自由的酷儿、庶民艺术家，我正携复杂性创伤障碍与情感障碍，持续与世界激烈对抗。</p>
+      </div>
+    </div>
+  </main>
+
+  <section class="work-talk" id="talk" aria-label="点赞与评论">
+    <div class="work-talk__head">
+      <h2 class="work-talk__title">点赞与评论</h2>
+      <span class="work-talk__count" id="talkCount">0 条评论</span>
+    </div>
+
+    <button class="work-talk__like" id="likeBtn" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.6 13.2a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5Z" /></svg>
+      <span>点赞</span>
+      <b id="likeNum">0</b>
+    </button>
+
+    <form class="work-talk__form" id="talkForm" autocomplete="off" novalidate>
+      <input class="work-talk__input" id="talkName" type="text" maxlength="20" placeholder="昵称（可不填）" />
+      <textarea class="work-talk__area" id="talkText" rows="4" maxlength="600" placeholder="写下你的想法…"></textarea>
+      <div class="work-talk__actions">
+        <span class="work-talk__tip" id="talkTip" role="status"></span>
+        <button class="work-talk__submit" type="submit">发表评论</button>
+      </div>
+    </form>
+
+    <ol class="work-talk__list" id="talkList"></ol>
+    <p class="work-talk__empty" id="talkEmpty">还没有评论，来写下第一条吧。</p>
+
+    <a class="work-talk__top" href="#" id="talkTop">回到顶部 ↑</a>
+  </section>
+
+  <nav class="work-nav" aria-label="作品翻页">
+    <a class="work-nav__link work-nav__prev" href="work-3.html"><i></i><span>上一个作品</span></a>
+    <a class="work-nav__link work-nav__next" href="work-2.html"><span>下一个作品</span><i></i></a>
+  </nav>
+
+  <script src="js/work.js?v=5"></script>
+  <script src="js/talk.js?v=1"></script>
+  <script src="js/music.js?v=1"></script>
+</body>
+</html>

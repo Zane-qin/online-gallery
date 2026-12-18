@@ -1,0 +1,1319 @@
+/* ============ Framed gallery components ============ */
+
+.container.hide-overflow { overflow: hidden }
+
+/* Scroll reveal ---------------------------------------------------- */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.reveal.in-view { opacity: 1; transform: none }
+
+/* Gallery grid ----------------------------------------------------- */
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Bottom-align each figure so every caption sits on the same horizontal
+       line within its row — aligned to the row's lowest caption (the one
+       under the tallest frame), as requested for the desktop gallery. */
+    align-items: end;
+    gap: 4.5em 2.4em;
+}
+
+.gallery figure {
+    position: relative;
+    margin: 0;
+    min-width: 0;
+    text-align: center;
+}
+
+/* The frame -------------------------------------------------------- */
+
+.frame {
+    --frame-light: #e8cba0;
+    --frame-mid: #c9a270;
+    --frame-dark: #a17b4e;
+    position: relative;
+    width: 100%;
+    max-width: var(--frame-max, 222px);
+    aspect-ratio: var(--art-ratio, 222 / 292);
+    margin: 0 auto;
+    padding: 6.75%;
+    border-radius: 3px;
+    background: linear-gradient(135deg,
+        var(--frame-light) 0%,
+        var(--frame-mid) 20%,
+        var(--frame-dark) 48%,
+        var(--frame-mid) 76%,
+        var(--frame-light) 100%);
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+        inset 0 0 0 7px rgba(0, 0, 0, 0.16),
+        0 3px 4px rgba(0, 0, 0, 0.2),
+        0 20px 30px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.45s ease;
+}
+
+.frame::before {
+    position: absolute;
+    top: 3.6%;
+    right: 3.6%;
+    bottom: 3.6%;
+    left: 3.6%;
+    border: 1px solid rgba(0, 0, 0, 0.28);
+    content: '';
+    pointer-events: none;
+}
+
+.frame-inner {
+    height: 100%;
+    padding: 7.66%;
+    background: #f7f3e9;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.artwork {
+    position: relative;
+    height: 100%;
+    background-color: #fbfaf7;
+    background-position: center center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.32);
+}
+
+.artwork::after {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: linear-gradient(118deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.04) 24%,
+        transparent 42%);
+    content: '';
+    pointer-events: none;
+}
+
+.gallery figure:hover .frame,
+.gallery figure:focus-within .frame {
+    transform: translateY(-9px) rotate(-1.2deg);
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+        inset 0 0 0 7px rgba(0, 0, 0, 0.16),
+        0 6px 8px rgba(0, 0, 0, 0.18),
+        0 30px 44px rgba(0, 0, 0, 0.26);
+}
+
+.gallery figure:nth-child(even):hover .frame { transform: translateY(-9px) rotate(1.2deg) }
+
+/* Captions --------------------------------------------------------- */
+/* Fixed caption height keeps every frame's horizontal midline aligned
+   across a row, even when the artwork titles wrap to two lines.
+   The top padding replaces the removed button row: 3.5em restored the old
+   76px gap, 1.9em gives two thirds of it (~50px) as requested. The height
+   is reduced by the same amount so the space below the title is unchanged. */
+
+.gallery figcaption { height: 8.4em; padding: 1.9em 0.5em 0; text-align: center }
+
+.gallery figcaption h2 {
+    margin: 1em 0 0;
+    font-family: 'Abril Fatface', 'SimSun', 'Songti SC', serif;
+    font-size: 1em;
+    font-weight: 300;
+    line-height: 1.35;
+    color: #3d3a35;
+}
+/* Gallery caption rule: a continuous line under each artwork title, shorter
+   than the title by one character on each side (left/right 1em). */
+.gallery figcaption h2::after {
+    content: '';
+    display: block;
+    width: calc(100% - 2em);
+    margin: 0.45em auto 0;
+    border-bottom: 1px solid #9a948b;
+}
+/* Home titles split at a comma: hide the plain rule and hang the
+   underline on the bottom line only, so its width follows that line. */
+.gallery figcaption h2.title-split::after { display: none }
+.gallery figcaption h2 .title-tail { display: inline-block }
+.gallery figcaption h2 .title-tail::after {
+    content: '';
+    display: block;
+    width: calc(100% - 2em);
+    margin: 0.45em auto 0;
+    border-bottom: 1px solid #9a948b;
+}
+
+
+/* Fullscreen viewer ------------------------------------------------ */
+
+.viewer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f2efe9;
+    opacity: 0;
+    visibility: hidden;
+    /* While fading out (visibility transitions for 0.45s) the invisible
+       layer must not swallow taps on the gallery underneath. */
+    pointer-events: none;
+    transition: opacity 0.45s ease, visibility 0.45s;
+}
+
+.viewer.show { opacity: 1; visibility: visible; pointer-events: auto }
+
+.viewer::before,
+.viewer::after {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    width: 10px;
+    height: 100%;
+    background: linear-gradient(to right, #ddd 33.33%, #f0f0f0 33.33%, #f0f0f0 66.66%, #fff 66.66%);
+    background-size: 3px 100%;
+    content: '';
+}
+.viewer::before { left: 0 }
+.viewer::after { right: 0 }
+
+.viewer-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    width: 100%;
+    transform: translateY(22px) scale(0.94);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.viewer.show .viewer-stage { transform: none }
+
+/* The fullscreen frame keeps its original 222 x 292 proportions. */
+.viewer-frame-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    transform-origin: top left;
+}
+
+/* Static box that carries the frame's final layout size. popInFrame()
+   transforms #viewer-frame-wrap, not this anchor, so the action rail just
+   outside the frame stays pixel-stable and never clips through it mid-pop. */
+.viewer-frame-anchor {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Frame mode: the artwork pops in on every picture change instead of
+   swapping instantly. gallery.js drives this with WAAPI; the class + keyframe
+   below is only the fallback for browsers without the Web Animations API. */
+@keyframes framePopIn {
+    from { opacity: 0; transform: translateY(18px) scale(var(--pop-start, 0.86)) }
+    to   { opacity: 1; transform: translateY(0) scale(1) }
+}
+.viewer-frame-wrap.is-popping {
+    animation: framePopIn 0.38s cubic-bezier(0.18, 0.72, 0.24, 1);
+}
+
+.viewer .frame {
+    position: relative;
+    width: 222px;
+    height: 292px;
+    max-width: none;
+    margin: 0;
+    padding: 15px;
+    aspect-ratio: auto;
+    transform-origin: top left;
+    /* The base .frame has a 0.45s transform transition for the gallery hover.
+       In the viewer, fitFrame() rewrites scale() on every picture change; that
+       transition made the artwork lag ~0.45s behind the 0.38s frameWrap pop,
+       so a still-large old frame covered the actions pinned at the new size.
+       Land the new scale instantly and let the dedicated pop animation do
+       all the motion. */
+    transition: box-shadow 0.45s ease;
+}
+
+.viewer .frame-inner { padding: 17px }
+.viewer .artwork::after { opacity: 0.25 }
+
+.viewer-info {
+    position: relative;
+    z-index: 20;
+    max-width: 80vw;
+    text-align: center;
+    font-family: 'Lato', sans-serif;
+    color: #3d3a35;
+}
+
+.viewer-info h3 {
+    margin: 0;
+    font-family: 'Abril Fatface', 'SimSun', 'Songti SC', serif;
+    /* One shared size for every frame-mode caption, on every screen size.
+       Spread (.bb-copy) captions keep their own typography. */
+    font-size: 16px;
+    line-height: 1.45;
+    font-weight: 300;
+}
+
+.viewer-info p {
+    margin: 0.6em 0 0;
+    font-size: 0.72em;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #9a948b;
+}
+
+/* Frame-mode caption subline: one continuous horizontal rule under the title,
+   replacing the old spaced "----" text. It lives inside the inline title
+   wrapper and is one character shorter on each side than the caption. */
+.viewer-info p.caption-rule {
+    width: calc(100% - 2em);
+    height: 0;
+    margin: 0.7em auto 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #9a948b;
+    font-size: 16px;
+    line-height: 0;
+    letter-spacing: 0;
+}
+
+.viewer button {
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+    z-index: 200;
+}
+
+.viewer-nav {
+    position: absolute;
+    top: 50%;
+    width: 58px;
+    height: 58px;
+    margin-top: -29px;
+    border: 1px solid rgba(60, 58, 53, 0.28);
+    border-radius: 50%;
+    color: #3d3a35;
+    font-size: 28px;
+    line-height: 54px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.5);
+    transition: background 0.25s, border-color 0.25s;
+}
+.viewer-nav:hover { background: #fff; border-color: rgba(60, 58, 53, 0.6) }
+.viewer-prev { left: 4vw }
+.viewer-next { right: 4vw }
+
+.viewer-close {
+    position: absolute;
+    top: 24px;
+    right: 30px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    color: #3d3a35;
+    font-size: 34px;
+    line-height: 40px;
+    text-align: center;
+    opacity: 0.7;
+}
+.viewer-close:hover { opacity: 1 }
+
+.viewer button.viewer-mode {
+    position: absolute;
+    top: 29px;
+    right: 88px;
+    z-index: 200;
+    padding: 8px 14px;
+    border: 1px solid rgba(60, 58, 53, 0.3);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.55);
+    color: #3d3a35;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+.viewer button.viewer-mode:hover { background: #fff }
+
+.viewer-counter {
+    position: absolute;
+    bottom: 26px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    color: #9a948b;
+    font-size: 0.72em;
+    letter-spacing: 3px;
+    text-align: center;
+    font-family: 'Lato', sans-serif;
+}
+
+/* Original BookBlock flip-book mode -------------------------------- */
+
+.bb-custom-wrapper {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.96);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s;
+}
+
+.viewer.flip-mode .bb-custom-wrapper {
+    opacity: 1;
+    visibility: inherit;
+    pointer-events: auto;
+    transform: none;
+}
+.viewer.flip-mode .viewer-stage { display: none }
+.viewer.flip-mode .viewer-nav { display: none }
+
+.viewer .bb-page {
+    transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+    /* promote flipping layers to their own GPU layer: avoids repaint stalls
+       (the "frozen / multiple frames" look) during fast page turns */
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.viewer .bb-bookblock {
+    width: min(72vw, 660px);
+    height: min(74vh, 560px);
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+}
+
+.viewer .bb-item { width: 100%; height: 100% }
+
+.viewer .bb-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fbfaf7;
+}
+
+.bb-controls {
+    position: absolute;
+    z-index: 150;
+    top: 50%;
+    right: 0; left: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 3vw;
+    margin-top: -24px;
+    pointer-events: none;
+}
+
+.bb-controls button {
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(60, 58, 53, 0.3);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    color: #3d3a35;
+    font-size: 26px;
+    line-height: 44px;
+    text-align: center;
+    pointer-events: auto;
+}
+.bb-controls button:hover { background: #fff }
+
+/* Responsive ------------------------------------------------------- */
+
+@media screen and (max-width: 1000px) {
+    .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.5em 2em }
+}
+
+@media screen and (max-width: 760px) {
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3em 1.4em }
+    .viewer-prev { left: 2vw }
+    .viewer-next { right: 2vw }
+    .viewer-nav { width: 44px; height: 44px; margin-top: -22px; line-height: 40px; font-size: 22px }
+    .viewer .bb-bookblock { width: 84vw; height: 70vh }
+    .viewer button.viewer-mode { top: 20px; right: 70px; font-size: 11px }
+    .viewer-close { top: 18px; right: 20px }
+}
+
+@media screen and (max-width: 420px) {
+    .gallery { grid-template-columns: 1fr; gap: 3.5em }
+}
+
+/* ============ Original interaction parity ============ */
+
+/* In the original spread the circular controls stay visible in flip mode */
+.viewer.flip-mode .bb-controls { display: none }
+.viewer.flip-mode .viewer-nav { display: block }
+
+.viewer.show { animation: openBigBook 0.5s forwards }
+.viewer.hide {
+    visibility: visible;
+    opacity: 1;
+    animation: closeBigBook 0.5s forwards;
+}
+
+@keyframes openBigBook {
+    0% {}
+    45% { opacity: 0; transform: scale(0.95) }
+    85% { opacity: 1 }
+    100% { opacity: 1; transform: scale(1) }
+}
+@keyframes closeBigBook {
+    0%, 15% { opacity: 1; transform: scale(1) }
+    55%, 100% { opacity: 0; transform: scale(0.95) }
+}
+
+/* Clicking a frame goes straight to the viewer: no small-frame 3D flip
+   and no scale-up. The viewer's own fade-in is the only entrance left. */
+
+/* Fullscreen spread: original two-page BookBlock layout */
+.viewer {
+    border: 3px solid var(--viewer-accent, #a17b4e);
+    border-left-width: 10px;
+    border-right-width: 10px;
+}
+
+.viewer.flip-mode .bb-bookblock {
+    width: 100%;
+    height: 100%;
+    perspective: 2000px;
+    box-shadow: none;
+}
+
+.viewer .bb-custom-side {
+    position: relative;
+    float: left;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* 40% copy (left) / 60% image (right) spread */
+.viewer .bb-copy {
+    position: relative;
+    width: 40%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6%;
+    background: #fff;
+}
+
+.viewer .bb-image {
+    width: 60%;
+}
+
+.viewer .bb-copy h3 {
+    margin: 0;
+    font-family: 'Abril Fatface', 'SimSun', 'Songti SC', serif;
+    font-size: 2.2em;
+    line-height: 1.25;
+    font-weight: 300;
+    text-transform: none;
+    color: #3d3a35;
+    word-break: break-word;
+}
+
+/* long titles: keep on one line by using a smaller size */
+.viewer .bb-copy h3.title-compact {
+    font-size: 1.35em;
+    white-space: nowrap;
+}
+
+/* The two "给世界最好的礼物" spreads have a very long title. A hard break
+   after the comma fixes it at exactly two lines. The size scales with the
+   viewport so both lines stay inside the 40% copy column in narrow windows,
+   while wide screens keep the original 2.2em display size. */
+.viewer .bb-copy h3.title-two-lines {
+    font-size: clamp(8px, 2.3vw, 2.2em);
+    line-height: 1.35;
+}
+
+/* 《我有如水的智慧，方能在坚硬的世界里继续向前》 also breaks after the comma,
+   but its second line is 14 full-width glyphs (longer than the gift spreads').
+   14em has to fit into the ~28vw copy column, so it uses a slightly smaller
+   viewport scale; wide screens still get the original 2.2em display size. */
+.viewer .bb-copy h3.title-two-lines-long {
+    font-size: clamp(6px, 1.9vw, 2.2em);
+}
+
+/* 《分数不是我唯一的个人价值》 and 《最初最坚强的生命力会枯萎吗》 are
+   displayed on a single line. After the 6% padding, the 40% copy column is
+   ~28vw wide; a viewport-scaled size keeps the nowrap title inside the column
+   from narrow phones up to wide desktop windows (wide screens cap at 2.2em). */
+.viewer .bb-copy h3.title-one-line {
+    font-size: min(1.6vw, 2.2em);
+    line-height: 1.35;
+    white-space: nowrap;
+    word-break: normal;
+}
+
+/* Same two artworks, frame mode: identical size, allowed to wrap. */
+.viewer .viewer-info h3.title-one-line {
+    font-size: 16px;
+    white-space: normal;
+    word-break: normal;
+}
+
+.viewer .bb-copy p {
+    margin: 0.5em 0 0;
+    font-family: 'Lato', sans-serif;
+    font-style: normal;
+    font-size: 0.8em;
+    color: #8a8a8a;
+}
+
+.viewer .bb-copy p.bb-desc {
+    margin: 0.7em 0 0;
+    font-family: 'Lato', sans-serif;
+    font-style: normal;
+    font-size: 0.95em;
+    line-height: 1.6;
+    letter-spacing: 0;
+    color: #6b6660;
+    text-transform: none;
+}
+
+.viewer .bb-copy p.bb-author {
+    margin: 0.5em 0 0;
+    font-family: 'Lato', sans-serif;
+    font-style: normal;
+    font-size: 0.8em;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+    color: #a29c93;
+    text-transform: none;
+}
+
+.viewer .bb-image { background: #fff }
+.viewer .bb-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+}
+
+/* Original circular navigation controls */
+.viewer-nav,
+.viewer-close {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(221, 221, 221, 0.7);
+    color: #333;
+    font-size: 0;
+    opacity: 0.7;
+}
+.viewer-nav:hover,
+.viewer-close:hover { opacity: 1; background: #ddd }
+
+.viewer-nav::before,
+.viewer-nav::after,
+.viewer-close::before,
+.viewer-close::after {
+    position: absolute;
+    top: 0;
+    left: 25%;
+    width: 1px;
+    height: 50%;
+    background: #333;
+    content: '';
+}
+.viewer-prev::before { transform: rotate(45deg); transform-origin: 0 100% }
+.viewer-prev::after { top: 50%; transform: rotate(-45deg); transform-origin: 0 0 }
+.viewer-next::before { transform: rotate(-45deg); transform-origin: 0 100% }
+.viewer-next::after { top: 50%; transform: rotate(45deg); transform-origin: 0 0 }
+/* The inherited strokes start at left:25%, so the chevron's tip sits at 25%
+   of the button while its two 45deg arms (height:50%) spread 35.4% of the
+   button away from that tip. The glyph's optical centre therefore lands at
+   25% +/- 17.7% instead of 50%: the right arrow visibly falls out of its
+   circle, the left one drifts ~2px left. Offsetting each side from the 50%
+   centre line makes both chevrons concentric with the circle at ANY button
+   size (30px desktop, 44px phone). */
+.viewer-prev::before,
+.viewer-prev::after { left: 32.3% }
+.viewer-next::before,
+.viewer-next::after { left: 67.7% }
+.viewer-close::before,
+.viewer-close::after { top: 15%; left: 50%; height: 70% }
+.viewer-close::before { transform: rotate(45deg) }
+.viewer-close::after { transform: rotate(-45deg) }
+
+.viewer-prev { top: 50%; left: 25px; margin-top: -15px }
+.viewer-next { top: 50%; right: 25px; left: auto; margin-top: -15px }
+.viewer-close { top: 15px; right: 25px }
+
+/* Lightweight single-layer page turn -------------------------------- */
+/* BookBlock's 3D flip cloned each spread into front/back layers, so four
+   full-size images were composited at once (ghosting + frame drops). Here
+   exactly one .bb-item is painted at any moment; the outgoing page turns
+   away, then the incoming page turns in. No overlapping artwork, ever. */
+.viewer .bb-item {
+    opacity: 0;
+    transform: none;
+    z-index: 1;
+}
+
+.viewer .bb-item.is-current {
+    display: block;
+    opacity: 1;
+    transform: none;
+    z-index: 2;
+    will-change: opacity, transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+/* Phase 1 — outgoing spread turns away and fades out (130ms) */
+.viewer .bb-item.is-current.is-out {
+    opacity: 0;
+    transition: opacity 0.13s ease-in, transform 0.13s ease-in;
+}
+.viewer .bb-item.is-current.is-out.to-left {
+    transform: rotateY(-8deg) translateX(-2.5%);
+    transform-origin: left center;
+}
+.viewer .bb-item.is-current.is-out.to-right {
+    transform: rotateY(8deg) translateX(2.5%);
+    transform-origin: right center;
+}
+
+/* Phase 2 — end state of the incoming spread (210ms) */
+.viewer .bb-item.is-current.from-right,
+.viewer .bb-item.is-current.from-left {
+    transition: opacity 0.21s ease-out, transform 0.21s ease-out;
+}
+
+/* Phase 2 — start state: applied instantly, no animation on entry */
+.viewer .bb-item.is-current.is-in {
+    opacity: 0;
+    transition: none;
+}
+.viewer .bb-item.is-current.is-in.from-right {
+    opacity: 0;
+    transition: none;
+    transform: rotateY(8deg) translateX(2.5%);
+    transform-origin: right center;
+}
+.viewer .bb-item.is-current.is-in.from-left {
+    opacity: 0;
+    transition: none;
+    transform: rotateY(-8deg) translateX(-2.5%);
+    transform-origin: left center;
+}
+
+.viewer .bb-image img { -webkit-user-drag: none; user-select: none }
+
+/* The spread no longer stacks a second full-screen scale on top of
+   .viewer's openBigBook (two nested viewport-scale animations used to
+   rasterise the large image twice). */
+.bb-custom-wrapper {
+    transform: none !important;
+    transition: opacity 0.42s ease, visibility 0.42s !important;
+}
+
+/* ============ Mobile layout (phones / small tablets) ===============
+   component.css loads AFTER demo.css, so overrides of gallery / viewer
+   rules have to live here, at the end of the cascade, to win the tie. */
+@media screen and (max-width: 760px) {
+    /* Gallery: less white space between artworks on a tall narrow page.
+       Phones keep the previous centre alignment; bottom alignment is a
+       desktop-only request. */
+    .gallery { gap: 2.6em 1.2em; align-items: center }
+    .gallery figcaption { height: 6.2em; padding: 1.15em 0.3em 0 }
+    .gallery figcaption h2 { margin-top: 0.6em; font-size: 1.05em }
+
+    /* Controls: >=44px tap targets, clear of the notch and home bar. */
+    .viewer-close {
+        width: 44px;
+        height: 44px;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: calc(14px + env(safe-area-inset-right, 0px));
+    }
+    .viewer button.viewer-mode {
+        top: calc(13px + env(safe-area-inset-top, 0px));
+        right: calc(70px + env(safe-area-inset-right, 0px));
+        min-height: 38px;
+        padding: 9px 14px;
+    }
+    .viewer-counter {
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+        font-size: 0.8em;
+        color: #7a746c;
+    }
+    /* The frame-mode like/comment rail now lives OUTSIDE the frame's right
+       edge, so shift the whole stage left to reserve a column for it. */
+    .viewer-stage { box-sizing: border-box; padding-right: 16px }
+    .viewer-info { max-width: 92vw }
+    .viewer-info p { font-size: 0.78em }
+    .viewer .viewer-info h3.title-one-line { font-size: 16px; white-space: normal }
+
+    /* Arrows sit in the bottom corners, away from the art and the copy. */
+    .viewer-nav,
+    .bb-controls button { width: 44px; height: 44px }
+    .viewer-nav {
+        top: auto;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        margin-top: 0;
+    }
+    .viewer-prev { left: calc(16px + env(safe-area-inset-left, 0px)) }
+    .viewer-next { right: calc(16px + env(safe-area-inset-right, 0px)); left: auto }
+    .bb-controls {
+        top: auto;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        margin-top: 0;
+        padding: 0 calc(16px + env(safe-area-inset-left, 0px));
+    }
+    /* .bb-controls lives inside .bb-custom-wrapper, which is hidden in frame
+       mode, so on a phone both modes use the .viewer-nav pair (direct children
+       of .viewer). One set of 44px arrows, never two painted on top of each
+       other. */
+    .viewer .bb-controls { display: none }
+    .viewer.flip-mode .viewer-nav,
+    .viewer:not(.flip-mode) .viewer-nav { display: block }
+
+    /* Spread: artwork on top, readable scrollable text underneath.
+       The 40%/60% side-by-side spread leaves only ~148px for the copy on
+       a 390px phone, turning the title into a vertical column of glyphs. */
+    .viewer.flip-mode .bb-bookblock {
+        width: calc(100vw - 28px);
+        height: calc(100vh - 176px);
+        height: calc(100dvh - 176px);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.12);
+    }
+    .viewer .bb-item.is-current { display: flex; flex-direction: column }
+    .viewer .bb-custom-side { float: none; width: 100%; height: auto }
+    .viewer .bb-image { order: -1; flex: 0 0 52%; width: 100% }
+    .viewer .bb-copy {
+        flex: 1 1 auto;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        justify-content: flex-start;
+        padding: 18px 22px 22px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+    .viewer .bb-copy > * { flex: 0 0 auto }
+
+    /* Desktop long-title sizes were viewport-scaled for the narrow 40%
+       column and shrink to 6–9px on a phone. The full-width text area lets
+       them be readable again without changing one-line / two-line layout. */
+    .viewer .bb-copy h3 { font-size: clamp(18px, 5.4vw, 25px) }
+    .viewer .bb-copy h3.title-compact { font-size: clamp(15px, 4.6vw, 21px) }
+    .viewer .bb-copy h3.title-two-lines,
+    .viewer .bb-copy h3.title-two-lines-long { font-size: clamp(15px, 4.6vw, 21px) }
+    .viewer .bb-copy h3.title-one-line { font-size: clamp(14px, 4.4vw, 20px) }
+    /* On a phone the 画作1 / 画作2 suffix goes on its own line beneath the
+       title (spread and frame mode alike). Desktop keeps it inline. */
+    .viewer .bb-copy h3 .artwork-index,
+    .viewer .viewer-info h3 .artwork-index {
+        display: block;
+        white-space: normal;
+    }
+    /* These seven captions stay on ONE line on a phone, 画作1 / 画作2
+       included. min(3.6vw,14px) fits the longest title (22 full-width
+       glyphs) inside the ~318px copy column; the hard <br> in the two
+       给世界 spreads is suppressed. Desktop keeps its original wrapping. */
+    .viewer .bb-copy h3.title-mobile-one-line {
+        white-space: nowrap;
+        font-size: min(3.6vw, 14px);
+        line-height: 1.35;
+    }
+    /* Frame mode uses the shared 16px caption size; longer titles wrap. */
+    .viewer .viewer-info h3.title-mobile-one-line {
+        white-space: normal;
+        font-size: 16px;
+        line-height: 1.45;
+    }
+    .viewer .bb-copy h3.title-mobile-one-line br { display: none }
+    .viewer .bb-copy h3.title-mobile-one-line .artwork-index,
+    .viewer .viewer-info h3.title-mobile-one-line .artwork-index {
+        display: inline;
+        white-space: nowrap;
+    }
+    .viewer .bb-copy p.bb-desc { font-size: 0.9em; line-height: 1.55 }
+    .viewer .bb-copy p.bb-author { font-size: 0.82em }
+}
+
+/* A 430px phone is still a phone: one framed artwork per row. */
+@media screen and (max-width: 600px) {
+    .gallery { grid-template-columns: minmax(0, 1fr); gap: 2.4em }
+}
+
+/* A tap must not leave the frame stuck in its desktop :hover tilt. */
+@media (hover: none) {
+    .gallery figure:hover .frame,
+    .gallery figure:focus-within .frame,
+    .gallery figure:nth-child(even):hover .frame { transform: none }
+}
+
+/* Landscape phones: width is available again, so keep the side-by-side
+   spread but shrink the type; height is the scarce dimension here. */
+@media screen and (orientation: landscape) and (max-height: 560px) and (max-width: 950px) {
+    /* Reserve room on the right for the gallery frame's action rail so the
+       last column's buttons don't spill past the viewport edge. */
+    .gallery-section { padding-right: 44px }
+    .viewer .bb-controls { display: none }
+    .viewer.flip-mode .viewer-nav,
+    .viewer:not(.flip-mode) .viewer-nav { display: block }
+    .viewer-nav,
+    .viewer-close { width: 44px; height: 44px }
+    .viewer button.viewer-mode { min-height: 38px; padding: 9px 14px }
+    .viewer.flip-mode .bb-bookblock { height: calc(100dvh - 76px) }
+    .viewer .bb-item.is-current { flex-direction: row }
+    .viewer .bb-image { order: 0; flex: 0 0 60%; width: 60% }
+    .viewer .bb-copy {
+        flex: 0 0 40%;
+        width: 40%;
+        height: 100%;
+        padding: 3% 3.5%;
+        justify-content: center;
+    }
+    .viewer .bb-copy h3,
+    .viewer .bb-copy h3.title-compact,
+    .viewer .bb-copy h3.title-two-lines,
+    .viewer .bb-copy h3.title-two-lines-long { font-size: clamp(14px, 2.2vw, 20px) }
+    .viewer .bb-copy h3.title-one-line { font-size: clamp(11px, 1.7vw, 16px) }
+    .viewer .bb-copy h3 .artwork-index,
+    .viewer .viewer-info h3 .artwork-index { display: block; white-space: normal }
+    /* Landscape has ~330px of copy column, so the same one-line titles need
+       a smaller viewport-scaled size; frame mode has the full width. */
+    .viewer .bb-copy h3.title-mobile-one-line {
+        white-space: nowrap;
+        font-size: min(1.9vw, 12px);
+        line-height: 1.35;
+    }
+    .viewer .viewer-info h3.title-mobile-one-line {
+        white-space: normal;
+        font-size: 16px;
+        line-height: 1.45;
+    }
+    .viewer .bb-copy h3.title-mobile-one-line br { display: none }
+    .viewer .bb-copy h3.title-mobile-one-line .artwork-index,
+    .viewer .viewer-info h3.title-mobile-one-line .artwork-index {
+        display: inline;
+        white-space: nowrap;
+    }
+    .viewer .bb-copy p.bb-desc { font-size: 0.78em; line-height: 1.45 }
+    .viewer-stage { gap: 8px }
+    /* Shared caption size is fixed at 16px, landscape included. */
+    .viewer-info h3 { font-size: 16px }
+    .viewer-info p { margin-top: 0.2em; font-size: 0.66em }
+    .viewer-nav,
+    .bb-controls {
+        top: 50%;
+        bottom: auto;
+        margin-top: -22px;
+    }
+    .viewer-counter { bottom: calc(8px + env(safe-area-inset-bottom, 0px)) }
+}
+
+/* Caption action buttons: a heart to like, a message bubble to comment.
+   They are absolutely positioned inside the title wrapper so they sit at
+   the title's lower-right corner without adding height to the caption
+   (the fixed caption height is what keeps a row's titles aligned). */
+.gallery figcaption .caption-wrap {
+    display: inline-block;
+    position: relative;
+    vertical-align: top;
+    max-width: 100%;
+}
+.viewer-info .viewer-title-wrap {
+    display: inline-block;
+    position: relative;
+    vertical-align: top;
+    max-width: 100%;
+}
+/* Gallery frame shell: an exact-size wrapper around the frame so the action
+   rail can be positioned relative to the frame's right edge while remaining a
+   sibling of .frame (steady on hover, and a click cannot open the viewer). */
+.gallery .frame-shell {
+    position: relative;
+    width: 100%;
+    max-width: var(--frame-max, 222px);
+    aspect-ratio: var(--art-ratio, 222 / 292);
+    margin: 0 auto;
+}
+.gallery .frame-shell > .frame {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+}
+/* Gallery actions: OUTSIDE the frame's right edge, stacked vertically toward
+   the bottom — the same rail as frame mode. */
+.gallery .frame-shell .caption-actions {
+    position: absolute;
+    left: calc(100% + 10px);
+    right: auto;
+    bottom: 6px;
+    top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 6;
+}
+.viewer-info .caption-actions {
+    position: absolute;
+    right: -2px;
+    top: calc(100% + 3px);
+    bottom: auto;
+    display: flex;
+    gap: 5px;
+    z-index: 2;
+}
+/* Flip mode: the like/comment pair sits at the lower-right of the copy
+   (作品简介) column, clear of the author line. */
+.viewer .bb-copy .caption-actions {
+    position: absolute;
+    right: 6%;
+    bottom: 5%;
+    top: auto;
+    display: flex;
+    gap: 5px;
+    z-index: 6;
+}
+/* Frame mode: actions sit OUTSIDE the frame, just past its right edge and
+   toward the bottom, stacked vertically. They must never overlap the frame.
+   They hang off .viewer-frame-anchor (a static box sized to the frame's final
+   layout) rather than #viewer-frame-wrap, so calc(100% + gap) tracks the
+   frame's right edge at every scale WITHOUT riding the pop-in transform. */
+.viewer .viewer-frame-actions {
+    position: absolute;
+    left: calc(100% + 10px);
+    right: auto;
+    bottom: 6px;
+    top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 6;
+}
+.gallery .frame-shell .caption-actions button,
+.viewer-info .caption-actions button,
+.viewer .bb-copy .caption-actions button,
+.viewer .viewer-frame-actions button {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(120, 105, 85, 0.25);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: #8b8378;
+    cursor: pointer;
+    transition: color 0.18s, border-color 0.18s, transform 0.18s;
+}
+.gallery .frame-shell .caption-actions button:hover,
+.gallery .frame-shell .caption-actions button:focus-visible,
+.viewer-info .caption-actions button:hover,
+.viewer-info .caption-actions button:focus-visible,
+.viewer .bb-copy .caption-actions button:hover,
+.viewer .bb-copy .caption-actions button:focus-visible,
+.viewer .viewer-frame-actions button:hover,
+.viewer .viewer-frame-actions button:focus-visible {
+    color: #5b5147;
+    border-color: rgba(120, 105, 85, 0.55);
+    transform: translateY(-1px);
+}
+.gallery .frame-shell .caption-actions svg,
+.viewer-info .caption-actions svg,
+.viewer .bb-copy .caption-actions svg,
+.viewer .viewer-frame-actions svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+.gallery .frame-shell .act-like.is-liked,
+.viewer-info .act-like.is-liked,
+.viewer .bb-copy .act-like.is-liked,
+.viewer .viewer-frame-actions .act-like.is-liked {
+    color: #e05555;
+    border-color: rgba(224, 85, 85, 0.55);
+}
+.gallery .frame-shell .act-like.is-liked svg,
+.viewer-info .act-like.is-liked svg,
+.viewer .bb-copy .act-like.is-liked svg,
+.viewer .viewer-frame-actions .act-like.is-liked svg { fill: #e05555; stroke: #e05555 }
+/* Hearts that float up from the like button when it is switched on. */
+@keyframes likeHeartFloat {
+    0%   { transform: translate(-50%, -50%) translate(0, 0) scale(0.3); opacity: 0 }
+    28%  { transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.45), -22px) scale(1); opacity: 1 }
+    100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.55); opacity: 0 }
+}
+.like-heart {
+    position: absolute;
+    z-index: 1200;
+    width: 16px;
+    height: 16px;
+    color: #e05555;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: likeHeartFloat var(--dur) cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) forwards;
+}
+.like-heart svg { width: 100%; height: 100%; fill: currentColor; stroke: none }
+.gallery .frame-shell .act-comment.has-comments,
+.viewer-info .act-comment.has-comments,
+.viewer .bb-copy .act-comment.has-comments,
+.viewer .viewer-frame-actions .act-comment.has-comments {
+    color: #6a86a8;
+    border-color: rgba(106, 134, 168, 0.55);
+}
+.gallery .frame-shell .act-comment .comment-count,
+.viewer-info .act-comment .comment-count,
+.viewer .bb-copy .act-comment .comment-count,
+.viewer .viewer-frame-actions .act-comment .comment-count {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 8px;
+    background: #6a86a8;
+    color: #fff;
+    font: 10px/15px Arial, sans-serif;
+    text-align: center;
+}
+/* Comment popover: a scrollable list of other visitors' remarks above a
+   small composer. Anchored to the bubble that opened it. */
+.caption-comment-pop {
+    position: absolute;
+    z-index: 1200;
+    width: 280px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid rgba(120, 105, 85, 0.28);
+    border-radius: 9px;
+    box-shadow: 0 12px 28px rgba(40, 30, 20, 0.18);
+    font-family: 'Lato', Arial, sans-serif;
+}
+.comment-head {
+    padding-bottom: 7px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid rgba(120, 105, 85, 0.16);
+    color: #5b5147;
+    font: 600 12px/1.4 'Lato', 'SimSun', serif;
+}
+.comment-total { margin-left: 4px; color: #a17b4e; font-weight: 400 }
+.comment-hint { float: right; color: #b0a69a; font-size: 10px; font-weight: 400 }
+/* Posting identity: pick an emoji avatar and enter a nickname once; both are
+   remembered and reused for later comments. */
+.comment-identity { margin-bottom: 9px }
+.identity-label {
+    color: #9a9084;
+    font-size: 10px;
+    line-height: 1.4;
+    margin-bottom: 5px;
+}
+.identity-row { display: flex; flex-direction: column; align-items: stretch; gap: 6px }
+/* Not signed in: one WorkBuddy sign-in button, no extra explanation. */
+.identity-signin { display: flex; flex-direction: column; align-items: stretch; gap: 6px }
+.identity-signin-error { color: #b04a4a; font-size: 10px; line-height: 1.4 }
+.workbuddy-login-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    border-radius: 5px;
+    font: 11px/1.4 'Lato', Arial, sans-serif;
+    cursor: pointer;
+}
+.workbuddy-login-btn {
+    padding: 6px 10px;
+    border: 0;
+    background: #4a7c9a;
+    color: #fff;
+}
+.workbuddy-login-btn:hover { background: #3c6c87 }
+/* Signed in: show the account nickname and a sign-out control. */
+.identity-signed { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px }
+.identity-name { color: #5b5147; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.identity-logout {
+    padding: 2px 8px;
+    border: 1px solid rgba(120, 105, 85, 0.3);
+    border-radius: 4px;
+    background: transparent;
+    color: #9a9084;
+    font: 10px/1.4 'Lato', Arial, sans-serif;
+    cursor: pointer;
+}
+.identity-logout:hover { color: #5b5147; border-color: rgba(120, 105, 85, 0.55) }
+.comment-mine-tag {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(161, 123, 78, 0.16);
+    color: #a17b4e;
+    font-size: 9px;
+}
+.avatar-picker { display: flex; flex-wrap: nowrap; gap: 4px; flex: 0 0 auto }
+.avatar-option {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: #f4efe6;
+    font: 13px/20px 'Lato', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+    text-align: center;
+    cursor: pointer;
+}
+.avatar-option:hover { background: #ebe0cd }
+.avatar-option.is-selected {
+    border-color: #a17b4e;
+    background: #f0e3cd;
+    box-shadow: 0 0 0 1px #a17b4e;
+}
+.caption-comment-pop input.comment-nick {
+    flex: 1 1 60px;
+    min-width: 60px;
+    padding: 5px 7px;
+    font-size: 11px;
+}
+.comment-list {
+    max-height: 140px;
+    margin: 0 -4px 9px;
+    padding: 0 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.comment-list::-webkit-scrollbar { width: 5px }
+.comment-list::-webkit-scrollbar-thumb {
+    background: rgba(120, 105, 85, 0.28);
+    border-radius: 3px;
+}
+.comment-item {
+    display: flex;
+    gap: 8px;
+    padding: 7px 4px;
+    margin: 0 -4px;
+    border-bottom: 1px dashed rgba(120, 105, 85, 0.16);
+    border-radius: 5px;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: pan-y;
+    transition: background-color 0.18s ease;
+}
+.comment-item:last-child { border-bottom: 0 }
+.comment-item.is-mine { box-shadow: inset 2px 0 0 rgba(161, 123, 78, 0.45) }
+.comment-item.is-pressing { background: rgba(192, 96, 72, 0.12) }
+.comment-undo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 9px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #f3ece0;
+    color: #8a8176;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.comment-undo button {
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: #a17b4e;
+    color: #fff;
+    font: 11px/1.4 'Lato', Arial, sans-serif;
+    cursor: pointer;
+}
+.comment-avatar {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e8dcc8;
+    color: #6b5b48;
+    font: 12px/24px 'Lato', 'SimSun', serif;
+    text-align: center;
+}
+.comment-avatar.has-emoji {
+    background: #f4efe6;
+    font: 15px/24px 'Apple Color Emoji', 'Segoe UI Emoji', 'Lato', sans-serif;
+}
+.comment-body { min-width: 0; flex: 1 }
+.comment-meta { color: #9a9084; font-size: 11px; line-height: 1.5 }
+.comment-text {
+    color: #4d4842;
+    font-size: 12px;
+    line-height: 1.55;
+    word-break: break-word;
+}
+.comment-empty {
+    padding: 18px 4px;
+    color: #8a8176;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+.comment-compose { display: flex; gap: 6px; align-items: flex-end }
+.caption-comment-pop input {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 7px 9px;
+    border: 1px solid rgba(120, 105, 85, 0.3);
+    border-radius: 5px;
+    font: 13px/1.4 'Lato', Arial, sans-serif;
+    color: #4d4842;
+    background: #fdfcf9;
+}
+.caption-comment-pop button {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 5px;
+    background: #a17b4e;
+    color: #fff;
+    font: 12px/1.4 'Lato', Arial, sans-serif;
+    cursor: pointer;
+}
+/* Override the generic popover button style for identity controls. */
+.caption-comment-pop button.workbuddy-login-btn { width: 100%; box-sizing: border-box; text-align: center; background: #4a7c9a; color: #fff; border: 0; padding: 6px 10px; font: 11px/1.4 'Lato', Arial, sans-serif }
+.caption-comment-pop button.workbuddy-login-btn:hover { background: #3c6c87 }
+.caption-comment-pop button.identity-logout { background: transparent; color: #9a9084; border: 1px solid rgba(120, 105, 85, 0.3); padding: 2px 8px; font: 10px/1.4 'Lato', Arial, sans-serif }
+.caption-comment-pop button.identity-logout:hover { color: #5b5147; border-color: rgba(120, 105, 85, 0.55) }
+.caption-comment-pop button:disabled { opacity: 0.5; cursor: not-allowed }
+@media screen and (max-width: 760px) {
+    .gallery .frame-shell .caption-actions button,
+    .viewer-info .caption-actions button,
+    .viewer .bb-copy .caption-actions button,
+    .viewer .viewer-frame-actions button { width: 32px; height: 32px }
+    .gallery .frame-shell .caption-actions svg,
+    .viewer-info .caption-actions svg,
+    .viewer .bb-copy .caption-actions svg,
+    .viewer .viewer-frame-actions svg { width: 16px; height: 16px }
+    .caption-comment-pop { width: min(300px, 86vw) }
+    .comment-list { max-height: 160px }
+    .caption-comment-pop button.workbuddy-login-btn { padding: 5px 8px; font-size: 10px }
+}

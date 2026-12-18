@@ -10,6 +10,7 @@ export default defineConfig([
     ".build*/**",
     ".next/**",
     ".next-dev/**",
+    ".next-build*/**",
     "out/**",
     "tools/**",
     "docs/**",
@@ -20,16 +21,10 @@ export default defineConfig([
   {
     // React Three Fiber's frame loop deliberately mutates Three.js objects;
     // React compiler rules for pure UI renders do not apply to this render loop.
-    files: ["src/components/GalleryExperience.tsx", "src/components/RopeCollection.tsx"],
+    files: ["src/components/GalleryExperience.tsx"],
     rules: {
       "react-hooks/immutability": "off",
       "react-hooks/purity": "off",
-    },
-  },
-  {
-    files: ["scripts/**/*.mjs", "tests/**/*.ts", "playwright.config.ts"],
-    rules: {
-      "@typescript-eslint/no-explicit-any": "off",
     },
   },
 ]);

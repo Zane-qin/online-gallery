@@ -4,9 +4,9 @@ import { Hummingbird } from "./Hummingbird";
 export function SiteHeader() {
   return (
     <header className="site-header">
-      <Link href="/" className="brand" aria-label="mini鹅画廊首页">
+      <Link href="/" className="brand" aria-label="一只蜂鸟的穿行首页">
         <Hummingbird />
-        <span>mini鹅线上画廊</span>
+        <span>一只蜂鸟的穿行</span>
       </Link>
       <nav className="header-nav" aria-label="主导航">
         <Link href="/">首页展厅</Link>

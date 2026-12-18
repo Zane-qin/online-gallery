@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>也是过上被自闭症儿子伺候的日子了 · 一只蜂鸟的穿行</title>
+  <meta name="description" content="也是过上被自闭症儿子伺候的日子了 —— 作者：我的自闭症儿子漫画日记。" />
+  <link rel="stylesheet" href="https://use.typekit.net/pxn8wdc.css" />
+  <link rel="stylesheet" href="css/work.css?v=10" />
+<style>
+.theme-back{position:fixed;top:max(12px,env(safe-area-inset-top));left:calc(var(--gutter,15px) + 86px);z-index:80;background:rgba(255,255,255,.94);border:1px solid rgb(0 0 0 / 14%);border-radius:999px;padding:7px 13px;color:rgb(0 0 0 / 78%);font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:12px;font-weight:700;letter-spacing:.04em;text-decoration:none;box-shadow:0 6px 20px rgb(0 0 0 / 8%)}
+.theme-back:hover{color:#000}
+</style>
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<a class="theme-back" href="/works">← 返回作品</a>
+  <header class="work-bar">
+    <a class="work-bar__back" id="backLink" href="index.html"><i></i>返回</a>
+    <span class="work-bar__index font-alt">02 / 03</span>
+  </header>
+
+  <main class="work-single" data-work="2">
+    <figure class="work-single__art">
+      <img id="workArt" src="img/8.jpg" alt="也是过上被自闭症儿子伺候的日子了 · 怎么还没有人来带我出去玩" fetchpriority="high" />
+      <figcaption class="work-single__cap" id="workCap">怎么还没有人来带我出去玩</figcaption>
+    </figure>
+
+    <div class="work-single__info">
+      <h1 class="work-single__title">也是过上被自闭症儿子伺候的日子了</h1>
+      <p class="work-single__author">作者 / 我的自闭症儿子漫画日记</p>
+      <span class="work-single__rule"></span>
+      <span class="work-single__label">作品自述</span>
+      <div class="work-single__text">
+        <p>娘在家中躺娃想出去浪然后略动了下脑子，平时出去玩的前提是：那个人类穿了鞋才会出门所以穿鞋=可以出门。</p>
+      </div>
+    </div>
+  </main>
+
+  <section class="work-talk" id="talk" aria-label="点赞与评论">
+    <div class="work-talk__head">
+      <h2 class="work-talk__title">点赞与评论</h2>
+      <span class="work-talk__count" id="talkCount">0 条评论</span>
+    </div>
+
+    <button class="work-talk__like" id="likeBtn" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.6 13.2a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5Z" /></svg>
+      <span>点赞</span>
+      <b id="likeNum">0</b>
+    </button>
+
+    <form class="work-talk__form" id="talkForm" autocomplete="off" novalidate>
+      <input class="work-talk__input" id="talkName" type="text" maxlength="20" placeholder="昵称（可不填）" />
+      <textarea class="work-talk__area" id="talkText" rows="4" maxlength="600" placeholder="写下你的想法…"></textarea>
+      <div class="work-talk__actions">
+        <span class="work-talk__tip" id="talkTip" role="status"></span>
+        <button class="work-talk__submit" type="submit">发表评论</button>
+      </div>
+    </form>
+
+    <ol class="work-talk__list" id="talkList"></ol>
+    <p class="work-talk__empty" id="talkEmpty">还没有评论，来写下第一条吧。</p>
+
+    <a class="work-talk__top" href="#" id="talkTop">回到顶部 ↑</a>
+  </section>
+
+  <nav class="work-nav" aria-label="作品翻页">
+    <a class="work-nav__link work-nav__prev" href="work-1.html"><i></i><span>上一个作品</span></a>
+    <a class="work-nav__link work-nav__next" href="work-3.html"><span>下一个作品</span><i></i></a>
+  </nav>
+
+  <script src="js/work.js?v=5"></script>
+  <script src="js/talk.js?v=1"></script>
+  <script src="js/music.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+		<title>看见处境 · 画框画廊</title>
+		<meta name="description" content="看见处境 · 20 幅图像的画框画廊，支持全屏画框浏览与原版 BookBlock 翻页。" />
+		<link rel="shortcut icon" href="favicon.ico">
+		<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+		<link rel="stylesheet" type="text/css" href="css/normalize.css" />
+		<link rel="stylesheet" type="text/css" href="css/demo.css?v=104" />
+		<link rel="stylesheet" type="text/css" href="css/bookblock.css" />
+		<link rel="stylesheet" type="text/css" href="css/component.css?v=104" />
+		<style>
+			/* 左上角返回按钮：回到画廊的「作品」四个主题页（层级高于全屏画框与评论层） */
+			.theme-back { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(15px, env(safe-area-inset-left)); z-index: 2000; background: rgba(255, 255, 255, .94); border: 1px solid rgb(0 0 0 / 14%); border-radius: 999px; padding: 8px 14px; color: rgb(0 0 0 / 78%); font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 13px; font-weight: 700; line-height: 1.2; letter-spacing: .04em; text-decoration: none; box-shadow: 0 6px 20px rgb(0 0 0 / 8%); -webkit-tap-highlight-color: transparent; }
+			.theme-back:hover { color: #000; }
+			/* 评论依赖原域名的云端，嵌入本画廊后必然失败：隐藏评论按钮，点赞仍可用（本地保存） */
+			.act-comment, .caption-actions .act-comment, .viewer-frame-actions .act-comment { display: none !important; }
+			/* 手机端标题贴顶，下移给返回按钮让位，避免叠字 */
+			@media screen and (max-width: 760px) { .intro { padding-top: 5.4em; } }
+		</style>
+	</head>
+	<body>
+		<a class="theme-back" href="/works">← 返回作品</a>
+		<div id="scroll-wrap" class="container">
+
+			<section class="intro">
+				<h1 class="intro-title"><span class="intro-num">01<span class="hummingbird" aria-hidden="true"><span class="hb-float"><img class="hb-body" src="images/hummingbird.png?v=104" alt="" /><img class="hb-trails" src="images/hummingbird-trails.png?v=104" alt="" /></span></span></span> 处境 | 一只蜂鸟的悬停</h1>
+				<p class="intro-hover">为何停留 | 我们在迟疑什么？</p>
+			</section>
+
+
+			<section class="gallery-section" id="gallery">
+				<div class="section-head reveal">
+					<span>20 幅 / 看见处境</span>
+				</div>
+				<div id="gallery-grid" class="gallery">
+					<figure class="reveal" data-w="320" data-h="225" data-art="images/view/photo01.jpg" data-title="《闹钟响起的一天》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:1818 / 1280;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo01.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《闹钟响起的一天》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="233" data-h="320" data-art="images/view/photo02.jpg" data-title="《强烈的竞争让我很疲惫》画作1" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:2405 / 3310;--frame-max:222px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo02.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《强烈的竞争让我很疲惫》画作1</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="227" data-h="320" data-art="images/view/photo03.jpg" data-title="《强烈的竞争让我很疲惫》画作2" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:2515 / 3539;--frame-max:222px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo03.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《强烈的竞争让我很疲惫》画作2</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="257" data-h="320" data-art="images/view/photo04.jpg" data-title="《时间会冲淡一些事情；但不一定治愈所有》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:1279 / 1593;--frame-max:222px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo04.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《时间会冲淡一些事情；但不一定治愈所有》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="234" data-h="320" data-art="images/view/photo05.jpg" data-title="《喧嚣中我在寻找自我》画作1" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:1280 / 1754;--frame-max:222px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo05.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《喧嚣中我在寻找自我》画作1</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="248" data-h="320" data-art="images/view/photo06.jpg" data-title="《喧嚣中我在寻找自我》画作2" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:1337 / 1725;--frame-max:222px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo06.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《喧嚣中我在寻找自我》画作2</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="226" data-art="images/view/photo07.jpg" data-title="《优秀背后，孩子们或许是脆弱的“纸飞机”》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:1810 / 1280;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo07.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《优秀背后，孩子们或许是脆弱的“纸飞机”》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="320" data-art="images/view/photo08.jpg" data-title="《LiFePO4-1》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:2048 / 2048;--frame-max:240px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo08.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《LiFePO4-1》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="240" data-art="images/view/photo09.jpg" data-title="《被禁锢的心》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:4032 / 3024;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo09.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《被禁锢的心》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="320" data-art="images/view/photo10.jpg" data-title="《低电量》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:2048 / 2048;--frame-max:240px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo10.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《低电量》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="207" data-art="images/view/photo12.jpg" data-title="《给世界最好的礼物，是真实且独一的我》画作1" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:3618 / 2338;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo12.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《给世界最好的礼物，是真实且独一的我》画作1</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="206" data-art="images/view/photo13.jpg" data-title="《给世界最好的礼物，是真实且独一的我》画作2" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:3523 / 2268;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo13.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《给世界最好的礼物，是真实且独一的我》画作2</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="201" data-art="images/view/photo11.jpg" data-title="《分数不是我唯一的个人价值》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:3222 / 2023;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo11.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《分数不是我唯一的个人价值》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="240" data-art="images/view/photo14.jpg" data-title="《困与梦》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:4032 / 3024;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo14.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《困与梦》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="240" data-art="images/view/photo15.jpg" data-title="《迷雾之窗》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:4032 / 3024;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo15.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《迷雾之窗》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="320" data-art="images/view/photo16.jpg" data-title="《水滴》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:2048 / 2048;--frame-max:240px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo16.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《水滴》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="240" data-art="images/view/photo17.jpg" data-title="《我的烦恼》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:4032 / 3024;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo17.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《我的烦恼》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="240" data-h="320" data-art="images/view/photo18.jpg" data-title="《我有如水的智慧，方能在坚硬的世界里继续向前》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:1280 / 1706;--frame-max:222px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo18.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《我有如水的智慧，方能在坚硬的世界里继续向前》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="240" data-art="images/view/photo19.jpg" data-title="《一半一半的青春》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:4032 / 3024;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo19.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《一半一半的青春》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+					<figure class="reveal" data-w="320" data-h="227" data-art="images/view/photo20.jpg" data-title="《最初最坚强的生命力会枯萎吗》" data-artist="看见处境" style="--frame-light:#e8cba0;--frame-mid:#c9a270;--art-ratio:1804 / 1280;--frame-max:280px;--frame-dark:#a17b4e">
+						<div class="frame"><div class="frame-inner"><div class="artwork" style="background-image:url(images/thumb/photo20.jpg)"></div></div></div>
+						<figcaption><span class="caption-wrap"><h2>《最初最坚强的生命力会枯萎吗》</h2><span class="caption-actions"><button type="button" class="act-like" aria-label="点赞" title="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><button type="button" class="act-comment" aria-label="评论" title="评论"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button></span></span></figcaption>
+					</figure>
+				</div>
+			</section>
+
+		</div><!-- /container -->
+
+		<!-- Fullscreen viewer: framed image + original BookBlock flip-book -->
+		<div class="viewer" id="viewer" data-finish="1">
+			<button type="button" class="viewer-mode" id="viewer-mode">切换模式</button>
+			<button type="button" class="viewer-close" aria-label="关闭">×</button>
+			<button type="button" class="viewer-nav viewer-prev" aria-label="上一张">‹</button>
+			<button type="button" class="viewer-nav viewer-next" aria-label="下一张">›</button>
+			<div class="viewer-stage">
+				<div class="viewer-frame-wrap" id="viewer-frame-wrap">
+					<div class="frame"><div class="frame-inner"><div class="artwork"></div></div></div>
+				</div>
+				<div class="viewer-info"><span class="viewer-title-wrap"><h3></h3><p></p></span></div>
+			</div>
+			<div class="bb-custom-wrapper" id="bb-wrapper" aria-hidden="true">
+				<div class="bb-bookblock" id="bb-bookblock">
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《闹钟响起的一天》</h3><p class="bb-desc">我最近很迷茫，和妈妈沟通学习的意义，甚至想按下暂停键，因为我不明白这样日复一日地压力究竟是为什么？我画下闹钟响起；画下上学路上的高楼遮住了整个天空；画下有一天一道裂缝越来越大，我可以逃离。</p><p class="bb-author">作者：高兴</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo01.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact title-mobile-one-line">《强烈的竞争让我很疲惫》<span class="artwork-index">画作1</span></h3><p class="bb-desc">我画下了天空中的龙，它们随时都在比鳞片更硬、牙齿更尖；我觉得心里很无力，我更关心身边的树苗需要浇水，这样我觉得自己更有意思，也有了温度……我欢迎每一个喜欢温暖的人到我的世界里来。</p><p class="bb-author">作者：刘宸恺</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo02.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact title-mobile-one-line">《强烈的竞争让我很疲惫》<span class="artwork-index">画作2</span></h3><p class="bb-desc">我画下了天空中的龙，它们随时都在比鳞片更硬、牙齿更尖；我觉得心里很无力，我更关心身边的树苗需要浇水，这样我觉得自己更有意思，也有了温度……我欢迎每一个喜欢温暖的人到我的世界里来。</p><p class="bb-author">作者：刘宸恺</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo03.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact">《时间会冲淡一些事情；<br />但不一定治愈所有》</h3><p class="bb-desc">欣阳用纤维材料做了两个钟，代表着时间。她在人际关系中经历过很多冲击，虽然日子一天天过去，但欣阳心里依旧有很多心结、甚至伤害…… 有人说时间长了就好了，但欣阳认为时间不会治愈伤痕，需要被理解被看见，才有修复的可能。</p><p class="bb-author">作者：欣阳</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo04.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact title-mobile-one-line">《喧嚣中我在寻找自我》<span class="artwork-index">画作1</span></h3><p class="bb-desc">借助一只可爱的小蓝龙代表我现在的状态，如果我表现出一些很自我的想法，就很快会被否定，我就画了小蓝龙的翅膀被捆住了，似乎就是被成年人否定的感觉，虽然城市里看上去很热闹，我是孤独的，我哭了……</p><p class="bb-author">作者：刘佳菡</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo05.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact title-mobile-one-line">《喧嚣中我在寻找自我》<span class="artwork-index">画作2</span></h3><p class="bb-desc">借助一只可爱的小蓝龙代表我现在的状态，如果我表现出一些很自我的想法，就很快会被否定，我就画了小蓝龙的翅膀被捆住了，似乎就是被成年人否定的感觉，虽然城市里看上去很热闹，我是孤独的，我哭了……</p><p class="bb-author">作者：刘佳菡</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo06.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-mobile-one-line">《优秀背后，孩子们或许是脆弱的“纸飞机”》</h3><p class="bb-desc">很多人以为考高分的孩子如同翱翔在天空中的飞机一样，光鲜亮丽。其实我们的心理很脆弱，很多时候被恐惧推着走，好成绩换来了认可，也换来了丝毫不敢懈怠。有一些光鲜的优等生就是天空里的纸飞机。</p><p class="bb-author">作者：阳子</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo07.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《LiFePO4-1》</h3><p class="bb-desc">LiFePO4（磷酸铁锂）是电池的原材料之一，而电池对我来说是众多生命关联的隐喻，例如能量、满盈与耗竭和双极性；更为巧合的是，这个化学式的前四个字母恰好也是li fe。除此之外或许还有另外一些被隐藏在长久的生命困境中的意象：冷石头、冷光、反复呼吸。</p><p class="bb-author">作者：幽灵树GhosTrees</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo08.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《被禁锢的心》</h3><p class="bb-desc">画面主要表达被禁锢的心灵与自由的思想之间的矛盾与平衡。左边的心被公式、书本缠住，像被学业压力困住；右边的脑袋里，奔跑的人、音符、好玩的东西到处飞，是思想挣脱束缚后，在热爱里自由撒欢的样子。表达日常一边被学业压着，一边又想让脑子去追喜欢的东西—就算心有禁锢，思想也能跑向旷野。</p><p class="bb-author">作者：钟灵毓</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo09.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《低电量》</h3><p class="bb-desc">“能量”作为我生命中长久贯穿的议题之一，几乎从十几岁开始便在我的思维与日常行动中占据了无法忽略的比重。画这张图时我正处于一种混乱的连轴转状态：间断出现的短暂爆发与作为“生命底色”而存在的能量不足，而恰好当时电池的意象也多次作为隐喻出现在我的语言表达与避难所式的艺术想象中，于是便有了这张涂鸦式的、反应我生命持续困境的画作。</p><p class="bb-author">作者：幽灵树GhosTrees</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo10.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact title-two-lines title-mobile-one-line">《给世界最好的礼物，<br />是真实且独一的我》<span class="artwork-index">画作1</span></h3><p class="bb-desc">我用动物代表自己，它们天天练习飞翔，只有飞得高才会被重视……而我偏偏怎么努力都飞不起来，我站在很高的石头上，想离它们近一点，似乎就会和它们更像……</p><p class="bb-author">作者：端端</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo12.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact title-two-lines title-mobile-one-line">《给世界最好的礼物，<br />是真实且独一的我》<span class="artwork-index">画作2</span></h3><p class="bb-desc">我只有一个人在草地上，打滚奔跑，不用飞，这时候的我又真实又快乐。</p><p class="bb-author">作者：端端</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo13.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-one-line">《分数不是我唯一的个人价值》</h3><p class="bb-desc">考试成绩是一个学生的绝望来源，似乎也是唯一评估自己的一个标准。如果没有考好，所有的责难都来了，所有的指头都指着自己。我很惊慌也很压抑。</p><p class="bb-author">作者：语轩</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo11.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《困与梦》</h3><p class="bb-desc">作品采用左右对照的构图。画面左侧的文具与学士帽，象征求学途中疲惫困顿的日常，是现实之“困”；右侧的宇航员、火箭与星球，承载着探索宇宙的憧憬，是心底之“梦”。我想借此表达：当我在繁重学业里感到疲惫迷茫时，这份奔赴星海的理想会给予我力量。正是心中的梦，支撑着我跨过当下的困顿，一步步坚持向前。</p><p class="bb-author">作者：郭夏谨睿</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo14.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《迷雾之窗》</h3><p class="bb-desc">作品以几何色块表达我的内心世界，用简洁明快的红，黄，黑块面来象征青春时期情绪的碰撞与张力。画面中，伸向窗外的手代表对自由的渴望，富外的风景隐喻现实“世界的距离感”，通过色彩与形状的组合，展现了内心对未来既向往又充满迷茫，渴望挣脱束缚的复朵心理世界。</p><p class="bb-author">作者：李乐之</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo15.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《水滴》</h3><p class="bb-desc">有一种刑罚叫做“滴水刑”，在漫长的时间内通过不断让水滴落在犯人额头上的方式将其精神折磨至崩溃，而这也是我在精神症状中生存的写照。</p><p class="bb-author">作者：幽灵树GhosTrees</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo16.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《我的烦恼》</h3><p class="bb-desc">成长的烦恼，藏在心理学“自我同一性危机”里。少年总在“我是谁”的追问中迷茫：既想挣脱父母束缚，又怕独自面对未知；既渴望被理解，又怕暴露脆弱。这种矛盾像藤蔓缠绕心尖，却也是破茧的必经之路—每一次纠结，都是在为“成为自己”积攒力量。</p><p class="bb-author">作者：薛兆熙</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo17.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-compact title-two-lines title-two-lines-long">《我有如水的智慧，<br />方能在坚硬的世界里继续向前》</h3><p class="bb-desc">我运用纤维材料制作了石头和水，石头是生活里那些坚硬的具有伤害性的人和事；而我自己没有办法改变她们的时候，我把自己做成了柔软的不断往前流淌的水，这是我觉得可以继续下去的一种方式。</p><p class="bb-author">作者：顾照</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo18.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3>《一半一半的青春》</h3><p class="bb-desc">这幅画以左右分割构图，黑白碰撞间，青春的张力尽显，一边是青春梦想的多彩投影一—艺术、运动、童趣在此共生，满溢活力与憧憬;而另一边凝练着成长困惑：学业压力如乌云压顶，成绩焦虑似荆棘缠心，选茫如幽灵索绕。真实勾勒出少年“怀梦前行，亦被现实叩问”的成长模样，每一处线条都在诉说青春期的挣扎与向往。</p><p class="bb-author">作者：杨雅茜</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo19.jpg" alt="" /></div>
+					</div>
+					<div class="bb-item">
+						<div class="bb-custom-side bb-copy"><h3 class="title-one-line">《最初最坚强的生命力会枯萎吗》</h3><p class="bb-desc">我画下自己生命最初的样子，是一条太阳都惊叹的章鱼。因为章鱼的生命力和智慧非常强大。但现在的我是慢慢内缩和沮丧的，首先是我的环境不允许我有情绪：不许反驳、不许懊恼、不许生气；更不许不优秀……我很难过，我知道章鱼力量会渐渐消失。</p><p class="bb-author">作者：张敬东</p></div>
+						<div class="bb-custom-side bb-image"><img src="images/view/photo20.jpg" alt="" /></div>
+					</div>
+				</div>
+				<div class="bb-controls">
+					<button type="button" class="bb-nav-prev" aria-label="上一页">‹</button>
+					<button type="button" class="bb-nav-next" aria-label="下一页">›</button>
+				</div>
+			</div>
+			<div class="viewer-counter"></div>
+		</div>
+
+		<script src="js/modernizr.custom.js"></script>
+		<script src="js/bookblock.min.js"></script>
+		<script src="js/gallery.js?v=104"></script>
+	</body>
+</html>

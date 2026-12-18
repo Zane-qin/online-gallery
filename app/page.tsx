@@ -1,13 +1,15 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { ArtworkList } from "@/components/ArtworkList";
 import { artworks, themes } from "@/content/exhibition";
+import { themeHref } from "@/content/themeSites";
 import { Hummingbird } from "@/components/Hummingbird";
 import { GalleryExperience } from "@/components/GalleryExperience";
+import { IntroOverlay } from "@/components/IntroOverlay";
 
 export default function Home() {
   return (
     <>
+      <IntroOverlay />
       <Suspense fallback={<div className="scene-loading"><Hummingbird /><span>正在打开画廊</span></div>}><GalleryExperience /></Suspense>
       <div className="gallery-list-view">
         <section className="home-intro">
@@ -17,7 +19,7 @@ export default function Home() {
           <div className="intro-note">借由蜂鸟的悬停、探寻与落脚，回应微小生命与广阔世界的关系。<br />沿着四个章节，看见走向自我、他人与世界连接的多样路径。</div>
         </section>
         <nav className="theme-index" aria-label="展览章节">
-          {themes.map((theme) => <Link key={theme.slug} href={`/themes/${theme.slug}`}><span>{theme.number}</span><strong>{theme.title}</strong><small>{theme.subtitle}</small><i>↗</i></Link>)}
+          {themes.map((theme) => <a key={theme.slug} href={themeHref(theme.slug)}><span>{theme.number}</span><strong>{theme.title}</strong><small>{theme.subtitle}</small><i>↗</i></a>)}
         </nav>
         <ArtworkList items={artworks} heading="展览作品索引" />
       </div>
@@ -26,7 +28,7 @@ export default function Home() {
         <h2>你不必独自承担一切</h2>
         <p>自主，并不意味着独自承担一切，而是在需要的时候，仍然可以选择去依靠，也仍然可以决定下一步怎么走。</p>
         <p>连接，也不等于把方向交到别人手里，而是在看清自己的位置、辨认身边的资源之后，然后一点一点，建立起属于自己的生命坐标。</p>
-        <Link href="/themes/circumstances">从第一章节重新观展 →</Link>
+        <a href={themeHref("circumstances")}>从第一章节重新观展 →</a>
       </section>
       <footer className="site-footer" id="visit">
         <div><Hummingbird /><strong>一只蜂鸟的穿行</strong><p>青少年行动与连接艺术展</p></div>

@@ -1,0 +1,735 @@
+*,
+*::after,
+*::before {
+  box-sizing: border-box;
+}
+
+:root {
+  font-size: 16px;
+  --color-text: #000;
+  --color-bg: #fff;
+  --color-link: #000;
+  --color-link-hover: #ef5d36;
+  --color-title: #000;
+  --perspective: 0px;
+  --grid-width: 100%;
+  --grid-max-width: 300px;
+  --grid-item-ratio: 1.2;
+  --grid-item-radius: 4px;
+  --grid-gap: 2rem;
+  --grid-columns: 2;
+  --grid-columns-full: 7;
+  --grid-rows-full: 5;
+  --wash:
+    radial-gradient(52% 52% at 12% 72%, rgba(194, 222, 202, 0.95), transparent 74%),
+    radial-gradient(40% 44% at 84% 14%, rgba(244, 205, 194, 0.92), transparent 72%),
+    radial-gradient(44% 38% at 56% 96%, rgba(246, 228, 190, 0.95), transparent 76%),
+    radial-gradient(58% 26% at 48% 38%, rgba(211, 231, 216, 0.72), transparent 72%),
+    linear-gradient(to top, rgba(207, 227, 211, 0.35), transparent 42%);
+  --grid-item-translate: 0px;
+  --grid-item-height: auto;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image: var(--wash);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  font-family: "brisbane", sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  width: 100vw;
+  overflow-x: hidden;
+}
+
+.font-alt {
+  font-family: "lores-12", sans-serif;
+  font-weight: 400;
+}
+
+.credits {
+  font-size: clamp(1rem,5vw,3rem);
+  text-transform: uppercase;
+  text-align: center;
+  margin: 50vh auto 0;
+  padding-bottom: 10vh;
+}
+
+/* Page Loader */
+.js .loading::before,
+.js .loading::after {
+  content: '';
+  position: fixed;
+  z-index: 10000;
+}
+
+.js .loading::before {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg);
+}
+
+.js .loading::after {
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  opacity: 0.4;
+  background: var(--color-link);
+  animation: loaderAnim 0.7s linear infinite alternate forwards;
+
+}
+
+@keyframes loaderAnim {
+  to {
+    opacity: 1;
+    transform: scale3d(0.5,0.5,1);
+  }
+}
+
+a {
+  text-decoration: none;
+  color: var(--color-link);
+  outline: none;
+  cursor: pointer;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+  outline: none;
+}
+
+/* Better focus styles from https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible */
+a:not(.card__image):focus {
+  /* Provide a fallback style for browsers
+   that don't support :focus-visible */
+  outline: none;
+  background: lightgrey;
+}
+
+a:not(.card__image):focus:not(:focus-visible) {
+  /* Remove the focus indicator on mouse-focus for browsers
+   that do support :focus-visible */
+  background: transparent;
+}
+
+a:not(.card__image):focus-visible {
+  /* Draw a very noticeable focus style for
+   keyboard-focus on browsers that do support
+   :focus-visible */
+  outline: 2px solid red;
+  background: transparent;
+}
+
+main {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+}
+
+.unbutton {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.unbutton:focus {
+  outline: none;
+}
+
+.intro {
+  height: calc(100vh - 4rem);
+  text-align: center;
+  justify-items: center;
+  display: grid;
+  align-content: center;
+  margin-bottom: 30vh;
+}
+
+.intro__poster {
+  display: block;
+  width: 100vw;
+  height: calc(100vh - 4rem);
+  object-fit: contain;
+  object-position: center center;
+  animation: posterFade 0.9s ease-out both;
+}
+
+@keyframes posterFade {
+  from { opacity: 0; transform: scale(1.015); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+section {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  position: relative;
+}
+
+.shadow::after {
+  content: '';
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 5000;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--color-bg), transparent, var(--color-bg));
+  background-repeat: no-repeat;
+  background-size: 100%;
+}
+
+.grid {
+  padding: 12vh 0;
+  width: var(--grid-width);
+  max-width: var(--grid-max-width);
+  grid-template-columns: repeat(var(--grid-columns),1fr);
+  position: relative;
+  display: grid;
+  gap: var(--grid-gap);
+  margin-top: 20vh;
+  margin-bottom: 6vh;
+}
+
+.grid--full {
+  width: 100%;
+  margin: 6vh 0;
+  height: auto;
+  aspect-ratio: 1.5;
+  max-width: none;
+  --grid-gap: 1rem;
+  --grid-item-height: 100%;
+  --grid-item-ratio: auto;
+  padding: var(--grid-gap);
+  grid-template-columns: repeat(var(--grid-columns-full),1fr);
+  grid-template-rows: repeat(var(--grid-rows-full),1fr);
+}
+
+.grid__item {
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  perspective: 800px;
+  will-change: transform, opacity;
+}
+
+.grid__item > .grid__item-img,
+.grid__item-imgwrap {
+  width: 100%;
+  aspect-ratio: var(--grid-item-ratio);
+  height: var(--grid-item-height);
+  border-radius: var(--grid-item-radius);
+  transform-style: preserve-3d;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 26px 46px -34px rgba(0, 0, 0, 0.45);
+}
+
+.grid__item-imgwrap {
+  position: relative;
+  overflow: hidden;
+  will-change: filter;
+}
+
+.grid__item-img {
+  background-size: cover;
+  background-position: 50% 20%;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Every thumbnail opens the artwork it belongs to */
+.grid__item-link {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.7rem;
+  border-radius: var(--grid-item-radius);
+  outline: none;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.grid__item-link span {
+  font-family: "lores-12", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+  padding: 0.42rem 0.72rem;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .grid__item-link:hover {
+    background: rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 0 2px #cfe3d3;
+  }
+  .grid__item-link:hover span {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.grid__item-link:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-link-hover);
+}
+
+.grid__item-link:focus-visible span {
+  opacity: 1;
+  transform: none;
+}
+
+.grid__item-imgwrap > .grid__item-img {
+  position: absolute;
+  top: calc(-1 * var(--grid-item-translate));
+  left: calc(-1 * var(--grid-item-translate));
+  height: calc(100% + var(--grid-item-translate) * 2);
+  width: calc(100% + var(--grid-item-translate) * 2);
+}
+
+.text {
+  text-transform: uppercase;
+  display: flex;
+  align-content: center;
+  font-size: clamp(3rem,14vw,10rem);
+  line-height: 0.7;
+}
+
+/* Closing screen: a calm, poetic ending where the hummingbird lands */
+.outro {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2rem clamp(5.5rem, 12vh, 8rem);
+  text-align: center;
+  overflow: hidden;
+}
+
+.outro__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.outro__line {
+  display: block;
+  width: 1px;
+  height: clamp(40px, 8vh, 80px);
+  background: linear-gradient(to bottom, transparent, var(--color-text));
+  margin-bottom: 2rem;
+}
+
+.outro__eyebrow {
+  font-family: "lores-12", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 1.6rem;
+}
+
+.outro__title {
+  margin: 0;
+  font-size: clamp(1.3rem, 5.6vw, 3.7rem);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  line-height: 1.24;
+  white-space: nowrap; /* 04 资源 ｜ 一只蜂鸟的落脚 — one line, one size */
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+/* the little sage marker behind “04 资源”, as on the printed page */
+.outro__num {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.18em;
+  isolation: isolate;
+}
+
+.outro__num::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.06em;
+  right: -0.06em;
+  top: 0.1em;
+  bottom: 0.06em;
+  background: #cfe3d3;
+  border-radius: 54% 46% 48% 52% / 64% 58% 42% 36%;
+  transform: rotate(-1.1deg);
+  opacity: 0.92;
+}
+
+.outro__sep {
+  display: inline-block;
+  margin: 0 0.34em;
+  font-weight: 300;
+  opacity: 0.38;
+}
+
+
+
+
+/* The paragraph from the printed page — set as a quiet caption block. */
+
+
+
+
+/* Index of the three works, bridging the wall of images and the articles */
+.works {
+  display: block;
+  width: 100%;
+  padding: clamp(5rem, 13vh, 11rem) clamp(1.25rem, 5vw, 5.5rem) 0;
+  text-align: left;
+}
+
+.works__head {
+  max-width: 52rem;
+}
+
+.works__eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+
+.works__title {
+  margin: 0.9rem 0 0;
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+
+.works__note {
+  margin: 1.1rem 0 0;
+  font-size: clamp(0.9rem, 1.35vw, 1.05rem);
+  letter-spacing: 0.05em;
+  opacity: 0.55;
+}
+
+.works__list {
+  list-style: none;
+  margin: clamp(2.4rem, 6vh, 4.2rem) 0 0;
+  padding: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.works__row {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.works__link {
+  display: grid;
+  grid-template-columns: 3.4rem clamp(64px, 8vw, 112px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.4rem);
+  padding: clamp(1.1rem, 3vh, 1.9rem) 0;
+  outline-offset: 6px;
+}
+
+.works__num {
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  opacity: 0.4;
+}
+
+.works__thumb {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: #f2f0ed;
+  border-radius: 3px;
+}
+
+.works__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.works__info {
+  min-width: 0;
+}
+
+.works__name {
+  display: block;
+  font-size: clamp(1.05rem, 2.3vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+}
+
+.works__author {
+  display: block;
+  margin-top: 0.55rem;
+  font-family: "lores-12", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+
+.works__arrow {
+  position: relative;
+  display: block;
+  width: clamp(34px, 4vw, 54px);
+  height: 1px;
+  background: rgba(0, 0, 0, 0.22);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.45s ease;
+}
+
+.works__arrow i {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.5);
+  border-right: 1px solid rgba(0, 0, 0, 0.5);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.works__link:hover .works__name,
+.works__link:focus-visible .works__name {
+  transform: translateX(8px);
+  color: var(--color-link-hover);
+}
+
+.works__link:hover .works__thumb img,
+.works__link:focus-visible .works__thumb img {
+  transform: scale(1.06);
+}
+
+.works__link:hover .works__arrow,
+.works__link:focus-visible .works__arrow {
+  width: clamp(52px, 6vw, 84px);
+  background: var(--color-link-hover);
+}
+
+@media screen and (max-width: 40em) {
+  .works__link {
+    grid-template-columns: 2.2rem 58px minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .works__arrow {
+    display: none;
+  }
+  .works__name {
+    font-size: 1.02rem;
+  }
+  .works__author {
+    letter-spacing: 0.16em;
+  }
+}
+
+/* Tablet: slightly roomier full grid so each artwork stays readable */
+@media screen and (min-width: 40.01em) and (max-width: 64em) {
+  .grid--full {
+    --grid-columns-full: 6;
+    --grid-rows-full: 6;
+    aspect-ratio: 1.25;
+    --grid-gap: 0.75rem;
+  }
+}
+
+@media screen and (max-width: 53em) {
+  
+/* The paragraph from the printed page — set as a quiet caption block. */
+
+
+
+  /* Lighter shadow on small screens saves GPU work during scrolling */
+  .flight-bird { filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.07)); }
+}
+
+/* Phone: keep the same gallery as desktop, just sized for the small screen */
+@media screen and (max-width: 40em) {
+  .text { font-size: clamp(2.6rem, 12vw, 6rem); }
+  .outro__title { letter-spacing: 0.06em; font-size: clamp(1.05rem, 4.8vw, 1.8rem); }
+  .outro__sep { margin: 0 0.22em; }
+}
+
+/* Hummingbirds flying in the first screen (actual video footage) */
+.flight-bird {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5500;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.08));
+}
+
+.flight-bird video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bird-still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bird-1 { width: clamp(118px, 13vw, 188px); }
+.bird-lead { width: clamp(120px, 13vw, 190px); }
+.bird-follow-1 { width: clamp(92px, 10vw, 148px); }
+.bird-follow-2 { width: clamp(72px, 8vw, 118px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-bird {
+    display: none;
+  }
+}
+
+
+/* One quiet cue between the title and the wall — a hairline ring and a chevron */
+.outro__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.6rem, 4.5vh, 2.8rem);
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  color: var(--color-text);
+  text-decoration: none;
+  opacity: 0.5;
+  transform: translateX(-50%);
+  animation: outroCueFloat 2.8s ease-in-out infinite;
+  transition: opacity 0.35s ease, border-color 0.35s ease;
+}
+
+.outro__scroll:hover,
+.outro__scroll:focus-visible {
+  opacity: 0.95;
+  border-color: rgba(0, 0, 0, 0.55);
+}
+
+.outro__scroll i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin-top: -3px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+@keyframes outroCueFloat {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 7px); }
+}
+
+/* The wall begins right under the title screen — no dead air in between */
+#wall .grid {
+  margin-top: 0;
+  margin-bottom: 4vh;
+  padding-top: 6vh;
+  padding-bottom: 4vh;
+}
+
+@media screen and (max-width: 40em) {
+  .outro { min-height: 74vh; min-height: 74svh; }
+  .outro__scroll { width: 46px; height: 46px; }
+  #wall .grid { padding-top: 4vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outro__scroll { animation: none; }
+}
+
+/* Music toggle — sits above the page's edge-fade mask, below nothing else. */
+.music-btn {
+  position: fixed;
+  z-index: 6000;
+  right: clamp(0.9rem, 2.4vw, 1.8rem);
+  bottom: clamp(4.8rem, 10vh, 6.6rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  font-family: "lores-12", system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #111;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(24, 40, 30, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.music-btn:hover,
+.music-btn:focus-visible {
+  background: #e2efe5;
+  transform: translateY(-2px);
+  outline: none;
+}
+.music-btn__icon {
+  font-size: 14px;
+  line-height: 1;
+  display: inline-block;
+}
+.music-btn.is-playing .music-btn__icon {
+  animation: musicPulse 2.4s ease-in-out infinite;
+}
+@keyframes musicPulse {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+@media screen and (max-width: 40em) {
+  .music-btn {
+    right: 0.9rem;
+    bottom: 5.4rem;
+    padding: 0.45rem 0.7rem;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-btn.is-playing .music-btn__icon { animation: none; }
+}

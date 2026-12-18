@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>暂停，是为了更好地播放 · 一只蜂鸟的穿行</title>
+  <meta name="description" content="暂停，是为了更好地播放 —— 作者邹汶芸，自述作品，记录从童年到成年的成长与复元历程。" />
+  <link rel="stylesheet" href="https://use.typekit.net/pxn8wdc.css" />
+  <link rel="stylesheet" href="css/work.css?v=10" />
+<style>
+.theme-back{position:fixed;top:max(12px,env(safe-area-inset-top));left:calc(var(--gutter,15px) + 86px);z-index:80;background:rgba(255,255,255,.94);border:1px solid rgb(0 0 0 / 14%);border-radius:999px;padding:7px 13px;color:rgb(0 0 0 / 78%);font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:12px;font-weight:700;letter-spacing:.04em;text-decoration:none;box-shadow:0 6px 20px rgb(0 0 0 / 8%)}
+.theme-back:hover{color:#000}
+</style>
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<a class="theme-back" href="/works">← 返回作品</a>
+  <header class="work-bar">
+    <a class="work-bar__back" id="backLink" href="index.html"><i></i>返回</a>
+    <span class="work-bar__index font-alt">03 / 03</span>
+  </header>
+
+  <main class="work-single" data-work="3">
+    <figure class="work-single__art">
+      <img id="workArt" src="img/7.jpg" alt="暂停，是为了更好地播放 · 树屋" fetchpriority="high" />
+      <figcaption class="work-single__cap" id="workCap">树屋</figcaption>
+    </figure>
+
+    <div class="work-single__info">
+      <h1 class="work-single__title">暂停，是为了更好地播放</h1>
+      <p class="work-single__author">作者 / 邹汶芸</p>
+      <span class="work-single__rule"></span>
+      <span class="work-single__label">作品自述</span>
+      <div class="work-single__text">
+        <p>本作品是精障人士邹汶芸的自述作品，记录她从童年到成年的成长与复元历程。</p>
+        <p>出身云南山区的她，自幼在贫困与隔代抚养中长大，求学路上先后遭遇校园霸凌、家庭高压、环境不适等多重困境，高一因学业与人际压力诱发精神症状，不得不休学治疗。</p>
+        <p>病情稳定复学后，她在社工引导下加入“心之光”社会工作服务中心，通过系统康复重拾社交能力，2022年成长为同伴辅导员，投身精障群体互助支持工作。</p>
+        <p>文章以“暂停”喻治疗休整，以“播放”指回归生活，真实展现了精神障碍群体的生存处境与复元力量，温暖且有社会参考价值。</p>
+      </div>
+    </div>
+  </main>
+
+  <section class="work-talk" id="talk" aria-label="点赞与评论">
+    <div class="work-talk__head">
+      <h2 class="work-talk__title">点赞与评论</h2>
+      <span class="work-talk__count" id="talkCount">0 条评论</span>
+    </div>
+
+    <button class="work-talk__like" id="likeBtn" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.6 13.2a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5Z" /></svg>
+      <span>点赞</span>
+      <b id="likeNum">0</b>
+    </button>
+
+    <form class="work-talk__form" id="talkForm" autocomplete="off" novalidate>
+      <input class="work-talk__input" id="talkName" type="text" maxlength="20" placeholder="昵称（可不填）" />
+      <textarea class="work-talk__area" id="talkText" rows="4" maxlength="600" placeholder="写下你的想法…"></textarea>
+      <div class="work-talk__actions">
+        <span class="work-talk__tip" id="talkTip" role="status"></span>
+        <button class="work-talk__submit" type="submit">发表评论</button>
+      </div>
+    </form>
+
+    <ol class="work-talk__list" id="talkList"></ol>
+    <p class="work-talk__empty" id="talkEmpty">还没有评论，来写下第一条吧。</p>
+
+    <a class="work-talk__top" href="#" id="talkTop">回到顶部 ↑</a>
+  </section>
+
+  <nav class="work-nav" aria-label="作品翻页">
+    <a class="work-nav__link work-nav__prev" href="work-2.html"><i></i><span>上一个作品</span></a>
+    <a class="work-nav__link work-nav__next" href="work-1.html"><span>下一个作品</span><i></i></a>
+  </nav>
+
+  <script src="js/work.js?v=5"></script>
+  <script src="js/talk.js?v=1"></script>
+  <script src="js/music.js?v=1"></script>
+</body>
+</html>

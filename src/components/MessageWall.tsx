@@ -28,7 +28,7 @@ export function MessageWall() {
   return (
     <div className="messages-page">
       <section className={`message-stream${paused ? " paused" : ""}`} aria-labelledby="message-stream-title" aria-describedby="message-demo-note">
-        <div className="message-stream-heading"><div><span className="eyebrow">NOTES FROM THE GALLERY</span><h2 id="message-stream-title">从画廊经过的声音</h2></div><button onClick={() => setPaused((value) => !value)} aria-pressed={paused}>{paused ? "继续流动 ↗" : "暂停阅读 Ⅱ"}</button></div>
+        <div className="message-stream-heading"><div><span className="eyebrow">NOTES FROM THE GALLERY</span><h2 id="message-stream-title">从画廊经过的声音</h2></div><button onClick={() => setPaused((value) => !value)} aria-pressed={paused}>{paused ? "继续流动 ↗" : "暂停流动 Ⅱ"}</button></div>
         <div className="message-lanes">
           {[0, 1, 2].map((lane) => <div className={`message-lane lane-${lane + 1}`} key={lane}>{[...notes.slice(lane * 2, lane * 2 + 3), ...notes.slice(lane * 2, lane * 2 + 3)].map((note, index) => <blockquote className="message-note" key={`${lane}-${index}`} aria-hidden={index >= 3}><p>“{note.text}”</p><footer>— {note.name}</footer></blockquote>)}</div>)}
         </div>

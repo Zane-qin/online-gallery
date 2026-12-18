@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>一只蜂鸟的穿行 · 线上展览</title>
+<style>
+  :root{
+    --ink:#141414;
+    --ink-soft:#3a3a3a;
+    --muted:#8a8a8a;
+    --line:#dcdcdc;
+    --line-soft:#ececec;
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans GB",sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;scroll-snap-type:y proximity;}
+  body{
+    font-family:var(--sans);color:var(--ink-soft);background:#fff;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
+  ::selection{background:#141414;color:#fff;}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;width:100%;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:20px 6vw;
+    background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));
+    pointer-events:none;
+  }
+  .topbar > *{pointer-events:auto;}
+  .brand{
+    font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.16em;
+    color:var(--ink);display:flex;align-items:center;gap:10px;white-space:nowrap;
+  }
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px rgba(20,20,20,.1);}
+  .page-count{font-family:var(--serif);font-size:12px;letter-spacing:.26em;color:#9a9a9a;white-space:nowrap;}
+  .page-count b{color:var(--ink);font-weight:500;font-size:16px;}
+
+  /* ---------- 右侧竖排页码导航：圆点 + 文字一一对应 ---------- */
+  .dots{
+    position:fixed;right:30px;top:50%;transform:translateY(-50%);z-index:100;
+    display:flex;flex-direction:column;gap:17px;align-items:flex-end;
+  }
+  .dots a{
+    display:flex;align-items:center;justify-content:flex-end;gap:12px;
+    font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:#a6a6a6;
+    transition:color .3s;white-space:nowrap;
+  }
+  .dots a::before{
+    content:"";order:2;flex:none;
+    width:7px;height:7px;border-radius:50%;background:rgba(20,20,20,.22);
+    transition:all .35s;
+  }
+  .dots a:hover{color:#555;}
+  .dots a.active{color:var(--ink);}
+  .dots a.active::before{background:var(--ink);transform:scale(1.45);box-shadow:0 0 0 4px rgba(20,20,20,.12);}
+
+  .mobile-nav{display:none;}
+
+  /* ---------- 页 ---------- */
+  .page{
+    position:relative;width:100%;min-height:100vh;min-height:100dvh;
+    scroll-snap-align:start;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;padding:104px 0 88px;
+  }
+  .page::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(20,20,20,.022) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(20,20,20,.022) 1px,transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000,transparent 78%);
+  }
+  .page + .page{border-top:1px solid var(--line-soft);}
+  .corner{position:absolute;width:26px;height:26px;z-index:2;pointer-events:none;opacity:.55;}
+  .corner.tl{top:52px;left:5vw;border-top:1px solid var(--ink);border-left:1px solid var(--ink);}
+  .corner.tr{top:52px;right:5vw;border-top:1px solid var(--ink);border-right:1px solid var(--ink);}
+  .corner.bl{bottom:48px;left:5vw;border-bottom:1px solid var(--ink);border-left:1px solid var(--ink);}
+  .corner.br{bottom:48px;right:5vw;border-bottom:1px solid var(--ink);border-right:1px solid var(--ink);}
+
+  /* 页码角标（沿用本地文件的 P.0X 标注） */
+  .section-page{
+    position:absolute;right:6vw;top:88px;z-index:4;
+    font-family:var(--serif);font-size:11px;letter-spacing:.22em;color:#9a9a9a;
+  }
+
+  /* ---------- 装饰层 ---------- */
+  .page-decor{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;}
+  .decor-item{position:absolute;display:block;}
+  .decor-item svg{width:100%;height:100%;display:block;overflow:visible;}
+  .decor-petal{animation:decorFall linear infinite;}
+  .decor-leaf{animation:decorFloat ease-in-out infinite alternate;}
+  .decor-star{animation:decorTwinkle ease-in-out infinite;}
+  .decor-ring{animation:decorFloat ease-in-out infinite alternate;}
+  @keyframes decorFall{
+    0%{opacity:0;transform:translate3d(0,-8vh,0) rotate(0)}
+    12%{opacity:.9}
+    88%{opacity:.75}
+    100%{opacity:0;transform:translate3d(70px,110vh,0) rotate(420deg)}
+  }
+  @keyframes decorFallNarrow{
+    0%{opacity:0;transform:translate3d(0,-8vh,0) rotate(0)}
+    12%{opacity:.9}
+    88%{opacity:.75}
+    100%{opacity:0;transform:translate3d(8px,110vh,0) rotate(420deg)}
+  }
+  .page-decor.narrow .decor-petal{animation-name:decorFallNarrow;}
+  @keyframes decorFloat{
+    0%{transform:translateY(0) rotate(-12deg)}
+    100%{transform:translateY(-26px) rotate(12deg)}
+  }
+  @keyframes decorTwinkle{
+    0%,100%{opacity:.18;transform:scale(.7) rotate(0)}
+    50%{opacity:.85;transform:scale(1.15) rotate(45deg)}
+  }
+
+  .bird-mark{
+    position:absolute;z-index:1;pointer-events:none;opacity:.055;color:#000;
+    animation:birdDrift 18s ease-in-out infinite alternate;
+  }
+  .cover .bird-mark{width:min(40vw,540px);right:2vw;top:12vh;opacity:.065;}
+  .page:not(.cover) .bird-mark{width:min(28vw,340px);right:-3vw;bottom:6vh;opacity:.045;}
+  .bird-mark svg{width:100%;height:auto;display:block;fill:currentColor;}
+  @keyframes birdDrift{
+    0%{transform:translate3d(0,0,0) rotate(-3deg)}
+    100%{transform:translate3d(-26px,-18px,0) rotate(3deg)}
+  }
+
+  .page-inner{position:relative;z-index:3;width:min(1000px,88vw);}
+
+  /* ---------- 显现动效 ---------- */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease);}
+  .reveal.in{opacity:1;transform:none;}
+
+  /* ---------- 通用文字 ---------- */
+  .section-label{
+    display:block;font-family:var(--serif);font-size:12px;letter-spacing:.34em;
+    color:var(--muted);margin-bottom:18px;
+  }
+  .page h2{
+    font-family:var(--serif);font-weight:500;line-height:1.4;letter-spacing:.08em;
+    font-size:clamp(30px,4.2vw,52px);color:var(--ink);
+  }
+  .page h2 em{font-style:normal;position:relative;color:var(--ink);}
+  .page h2 em::after{
+    content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--ink);
+  }
+  .divider{
+    width:1px;height:52px;margin:38px auto 0;position:relative;
+    background:linear-gradient(#333,transparent);
+  }
+  .divider::after{
+    content:"";position:absolute;bottom:0;left:-3px;width:7px;height:7px;border-radius:50%;
+    background:var(--ink);animation:drip 2.4s ease-in-out infinite;
+  }
+  @keyframes drip{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(12px);opacity:.4}}
+
+  /* ---------- 1 封面 ---------- */
+  .cover .page-inner{
+    width:min(1120px,88vw);
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:clamp(28px,4vw,66px);align-items:center;
+  }
+  .hero-copy{max-width:640px;}
+  .cover h1{
+    font-family:var(--serif);font-weight:500;line-height:1.2;letter-spacing:.1em;
+    font-size:clamp(42px,6vw,88px);color:var(--ink);margin:0 0 20px;
+  }
+  .cover h1 em{font-style:normal;border-bottom:3px solid var(--ink);padding-bottom:4px;}
+  .hero-sub{
+    font-family:var(--serif);font-size:clamp(15px,1.5vw,19px);letter-spacing:.24em;
+    color:#666;margin:0 0 22px;
+  }
+  .hero-note{
+    max-width:540px;font-family:var(--serif);font-size:14px;line-height:2.1;
+    letter-spacing:.04em;color:#666;
+  }
+  .hero-cta{
+    display:inline-flex;align-items:center;gap:12px;margin-top:32px;
+    padding:12px 24px;border:1px solid var(--ink);border-radius:2px;
+    font-size:12px;letter-spacing:.2em;color:var(--ink);background:#fff;
+    transition:background .3s,color .3s,transform .3s var(--ease);
+  }
+  .hero-cta span{transition:transform .3s;}
+  .hero-cta:hover{background:var(--ink);color:#fff;transform:translateY(-2px);}
+  .hero-cta:hover span{transform:translateY(3px);}
+  .hero-art{margin:0;display:flex;flex-direction:column;align-items:center;}
+  .hero-art-frame{
+    position:relative;width:min(100%,420px);background:#fff;
+    padding:14px 14px 16px;border:1px solid var(--line);
+    box-shadow:0 32px 64px rgba(0,0,0,.09);
+  }
+  .hero-art-frame img{width:100%;height:auto;max-height:62vh;object-fit:contain;}
+  .hero-page{
+    position:absolute;left:-12px;top:-12px;z-index:2;
+    padding:5px 10px;background:#fff;border:1px solid var(--line);
+    font-family:var(--serif);font-size:10px;letter-spacing:.18em;color:var(--ink);
+  }
+  .hero-art figcaption{
+    margin-top:14px;font-family:var(--serif);font-size:12px;letter-spacing:.16em;color:var(--muted);
+  }
+  .scroll-cue{
+    position:absolute;left:6vw;bottom:30px;z-index:5;
+    display:flex;align-items:center;gap:12px;
+    font-size:10px;letter-spacing:.26em;color:#999;
+  }
+  .scroll-cue span{display:block;width:1px;height:34px;background:var(--line);position:relative;overflow:hidden;}
+  .scroll-cue span::after{content:"";position:absolute;inset:0;background:var(--ink);animation:cue 2s ease-in-out infinite;}
+  @keyframes cue{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+
+  /* ---------- 2 关于题目 ---------- */
+  .topic-inner{max-width:860px;margin:0 auto;}
+  .topic h2{margin-bottom:34px;}
+  .topic-body p{
+    margin:0 0 22px;font-family:var(--serif);
+    font-size:clamp(14px,1.3vw,15.5px);line-height:2.1;letter-spacing:.04em;color:#4a4a4a;
+  }
+  .topic-body em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--ink);}
+  .topic-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px;}
+  .topic-facts div{
+    position:relative;padding:22px 22px;border:1px solid var(--line);background:#fff;
+    transition:all .4s var(--ease);
+  }
+  .topic-facts div::before{
+    content:"";position:absolute;top:0;left:0;width:0;height:2px;background:var(--ink);transition:width .4s;
+  }
+  .topic-facts div:hover{transform:translateY(-5px);border-color:var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.07);}
+  .topic-facts div:hover::before{width:100%;}
+  .topic-facts b{
+    display:block;font-family:var(--serif);font-size:24px;font-weight:500;
+    letter-spacing:.14em;color:var(--ink);
+  }
+  .topic-facts span{display:block;margin-top:8px;font-size:12px;line-height:1.7;color:var(--muted);}
+
+  /* ---------- 3 四个章节（一页四张卡片） ---------- */
+  .chapters .section-label{margin-bottom:24px;}
+  .chapter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+  .chapter{
+    position:relative;min-height:214px;padding:24px 22px;border:1px solid var(--line);
+    background:#fff;overflow:hidden;text-align:left;
+    transition:transform .45s var(--ease),border-color .35s,box-shadow .45s;
+  }
+  .chapter::before{
+    content:"";position:absolute;inset:auto 0 0 0;height:2px;background:var(--ink);
+    transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease);
+  }
+  .chapter:hover{transform:translateY(-6px);border-color:var(--ink);box-shadow:0 18px 40px rgba(0,0,0,.07);}
+  .chapter:hover::before{transform:scaleX(1);}
+  .chapter span{font-family:var(--serif);font-size:11px;letter-spacing:.24em;color:var(--muted);}
+  .chapter strong{
+    display:block;margin:22px 0 6px;font-family:var(--serif);font-size:30px;font-weight:500;
+    letter-spacing:.12em;color:var(--ink);
+  }
+  .chapter small{display:block;font-family:var(--serif);font-size:12px;letter-spacing:.08em;color:#666;}
+  .chapter-note{margin:14px 0 0;font-size:12px;line-height:1.8;color:var(--muted);}
+  .chapter i{
+    position:absolute;right:20px;top:20px;font-style:normal;color:#bbb;
+    transition:transform .35s,color .35s;
+  }
+  .chapter:hover i{transform:translate(4px,-4px);color:var(--ink);}
+
+  /* ---------- 4 展览作品索引 ---------- */
+  .works-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;}
+  .works-head h2{margin-top:12px;}
+  .works-count{font-size:13px;color:var(--muted);white-space:nowrap;}
+  .works-count b{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink);margin-right:4px;}
+  .art-grid{display:grid;grid-template-columns:minmax(0,460px);justify-content:center;margin-top:32px;}
+  .art-card{display:block;}
+  .art-media{
+    position:relative;overflow:hidden;background:#fafafa;border:1px solid var(--line);
+    transition:border-color .35s,box-shadow .45s;
+  }
+  .art-media img{width:100%;height:auto;max-height:52vh;object-fit:contain;margin:0 auto;transition:transform .8s var(--ease);}
+  .art-card:hover .art-media{border-color:var(--ink);box-shadow:0 24px 52px rgba(0,0,0,.09);}
+  .art-card:hover .art-media img{transform:scale(1.03);}
+  .page-no{
+    position:absolute;left:12px;top:12px;z-index:2;padding:5px 10px;
+    background:rgba(255,255,255,.94);border:1px solid var(--line);
+    font-family:var(--serif);font-size:10px;letter-spacing:.14em;color:var(--ink);
+  }
+  .art-open{
+    position:absolute;left:12px;bottom:12px;padding:8px 14px;background:rgba(255,255,255,.94);
+    border:1px solid var(--line);font-size:11px;letter-spacing:.14em;color:var(--ink);
+    opacity:0;transform:translateY(8px);transition:all .4s var(--ease);
+  }
+  .art-card:hover .art-open{opacity:1;transform:none;}
+  .art-meta{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:16px 2px 0;}
+  .art-num{font-family:var(--serif);font-size:11px;letter-spacing:.14em;color:var(--muted);padding-top:4px;}
+  .art-text h3{margin:0 0 5px;font-family:var(--serif);font-size:15px;font-weight:500;letter-spacing:.08em;color:var(--ink);}
+  .art-text p{margin:0;font-size:11px;letter-spacing:.08em;color:var(--muted);}
+  .art-theme{
+    font-size:10px;letter-spacing:.14em;color:var(--muted);
+    border:1px solid var(--line);padding:4px 10px;white-space:nowrap;
+  }
+
+  /* ---------- 5 后言 ---------- */
+  .afterword h2{margin-bottom:40px;}
+  .afterword-body{max-width:820px;margin:0 auto;text-align:left;}
+  .afterword-body p{
+    margin:0 0 24px;font-family:var(--serif);
+    font-size:clamp(14px,1.35vw,15.5px);line-height:2.15;letter-spacing:.04em;color:#4a4a4a;
+  }
+  .afterword-body p:first-child::first-letter{
+    font-family:var(--serif);font-size:50px;float:left;line-height:1;
+    padding:6px 10px 0 0;color:var(--ink);
+  }
+  .signature{
+    margin:44px auto 0;max-width:820px;text-align:right;
+    font-family:var(--serif);font-size:12px;letter-spacing:.14em;color:var(--muted);
+  }
+
+  /* ---------- 6 尾声 · 项目支持 ---------- */
+  .support-section{text-align:center;padding-bottom:72px;}
+  .support-intro{
+    max-width:720px;margin:0 auto 20px;font-family:var(--serif);
+    font-size:clamp(14px,1.3vw,15.5px);line-height:2;letter-spacing:.04em;color:#6a6a6a;
+    padding-bottom:16px;border-bottom:1px solid var(--line-soft);
+  }
+  .support-section h2{margin-bottom:16px;}
+  .support-lead{
+    max-width:720px;margin:0 auto;font-family:var(--serif);
+    font-size:clamp(14px,1.3vw,15.5px);line-height:1.95;letter-spacing:.04em;color:#4a4a4a;
+  }
+  .support-panel{
+    max-width:820px;margin:28px auto 0;padding:22px 28px 24px;
+    background:#fff;border:1px solid var(--line);text-align:left;
+    box-shadow:0 18px 46px rgba(0,0,0,.05);
+  }
+  .support-panel h3{
+    margin:0 0 14px;font-family:var(--serif);font-size:14px;font-weight:500;
+    letter-spacing:.22em;color:var(--ink);
+  }
+  /* 资助方：只展示机构名，等间距排成两行（电脑 3+2，手机 2+2+1） */
+  .support-orgs{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 24px;}
+  .support-orgs li{text-align:center;font-family:var(--serif);font-size:15px;font-weight:500;letter-spacing:.06em;line-height:1.5;color:var(--ink);}
+  @media (max-width:760px){
+    .support-orgs{grid-template-columns:repeat(2,1fr);gap:16px 12px;}
+    .support-orgs li{font-size:13px;letter-spacing:.04em;}
+  }
+  .support-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .support-table th{
+    padding:0 8px 10px;text-align:left;font-size:11px;font-weight:500;
+    letter-spacing:.18em;color:var(--muted);border-bottom:1px solid var(--line);
+  }
+  .support-table td{padding:11px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle;}
+  .support-table tr:last-child td{border-bottom:none;}
+  .support-org{display:flex;align-items:center;gap:14px;}
+  .support-org img{width:70px;height:38px;object-fit:contain;}
+  .support-org span{font-family:var(--serif);font-size:14px;font-weight:500;letter-spacing:.06em;color:var(--ink);}
+  .support-role{color:var(--muted);font-size:12px;letter-spacing:.08em;}
+  .support-fin{margin:28px 0 16px;font-family:var(--serif);font-size:11px;letter-spacing:.5em;color:#aaa;}
+  .support-back{
+    display:inline-block;padding:10px 24px;border:1px solid #bbb;border-radius:2px;
+    font-size:12px;letter-spacing:.18em;color:var(--ink);background:#fff;transition:all .3s;
+  }
+  .support-back:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    position:relative;z-index:3;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:30px 6vw;background:#fff;border-top:1px solid var(--line-soft);
+    font-size:12px;color:var(--muted);
+  }
+  footer span{font-family:var(--serif);font-size:15px;letter-spacing:.12em;color:var(--ink);}
+  footer p{margin:6px 0 0;letter-spacing:.06em;}
+  .to-top{
+    padding:10px 18px;border:1px solid var(--line);border-radius:2px;
+    font-size:12px;letter-spacing:.14em;transition:all .3s;
+  }
+  .to-top:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* ---------- 灯箱 ---------- */
+  .lightbox{
+    position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:5vh 5vw;
+    background:rgba(255,255,255,.97);opacity:0;visibility:hidden;
+    transition:opacity .35s,visibility .35s;
+  }
+  .lightbox.open{opacity:1;visibility:visible;}
+  .lightbox figure{margin:0;max-width:min(880px,92vw);width:100%;}
+  .lightbox img{width:100%;max-height:66vh;object-fit:contain;border:1px solid var(--line);}
+  .lightbox figcaption{padding-top:18px;text-align:left;}
+  .lightbox figcaption > span:first-child{font-family:var(--serif);font-size:11px;letter-spacing:.2em;color:var(--muted);}
+  .lightbox h3{margin:8px 0 4px;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink);}
+  .lightbox p{margin:0 0 10px;font-size:13px;color:var(--muted);}
+  .lb-theme{display:inline-block;font-size:11px;padding:3px 10px;border:1px solid var(--line);color:var(--muted);}
+  .lb-close{position:absolute;top:24px;right:30px;font-size:30px;line-height:1;color:var(--muted);}
+  .lb-close:hover{color:var(--ink);}
+
+  /* ---------- 响应式 ---------- */
+  @media(max-width:1024px){
+    .cover .page-inner{grid-template-columns:1fr;gap:30px;}
+    .hero-art{order:-1;}
+    .hero-copy{max-width:none;}
+    .chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media(max-width:820px){
+    .topic-facts{grid-template-columns:1fr;gap:10px;}
+  }
+  @media(max-width:1280px){
+    .dots a span{display:none;}
+    .dots{gap:14px;align-items:center;}
+  }
+  @media(max-width:640px){
+    html,body{max-width:100%;overflow-x:hidden;}
+    body{padding-bottom:62px;}
+    .topbar{padding:16px 5vw;}
+    .brand{font-size:13px;letter-spacing:.12em;}
+    .page{padding:84px 0 66px;}
+    .page-inner,.cover .page-inner{width:88vw;}
+    .corner.tl,.corner.tr{top:36px;}
+    .corner.bl,.corner.br{bottom:34px;}
+    .section-page{right:18px;top:66px;font-size:10px;}
+    .dots{right:10px;gap:10px;}
+
+    .cover .page-inner{gap:20px;}
+    .cover h1{font-size:clamp(36px,9.8vw,52px);line-height:1.14;margin-bottom:14px;}
+    .hero-sub{font-size:14px;margin-bottom:12px;letter-spacing:.18em;}
+    .hero-note{max-width:100%;font-size:12.5px;line-height:1.85;}
+    .hero-cta{margin-top:20px;padding:11px 22px;}
+    .hero-art-frame{width:min(100%,236px);padding:10px 10px 12px;}
+    .hero-page{left:0;top:-8px;font-size:9px;}
+    .hero-art figcaption{margin-top:10px;font-size:11px;}
+    .scroll-cue{display:none;}
+
+    .page h2{font-size:clamp(28px,8.2vw,36px);}
+    .topic h2{margin-bottom:26px;}
+    .topic-body p,.afterword-body p,.support-lead{font-size:14px;line-height:1.98;}
+    .topic-facts{margin-top:30px;}
+    .topic-facts div{padding:16px 18px;}
+    .topic-facts b{font-size:22px;}
+
+    .chapter-grid{grid-template-columns:1fr;gap:10px;}
+    .chapter{min-height:0;padding:18px;}
+    .chapter strong{margin:14px 0 6px;font-size:26px;}
+    .chapter-note{font-size:12px;line-height:1.75;}
+
+    .works-head{flex-direction:column;align-items:flex-start;gap:10px;}
+    .art-grid{grid-template-columns:minmax(0,100%);margin-top:26px;}
+    .art-meta{gap:8px;}
+    .art-text h3{font-size:14px;}
+
+    .afterword-body p:first-child::first-letter{font-size:38px;padding:3px 8px 0 0;}
+    .signature{text-align:left;margin-top:32px;}
+
+    .support-panel{margin-top:30px;padding:20px 16px;}
+    .support-table th{display:none;}
+    .support-table,.support-table tbody,.support-table tr,.support-table td{display:block;width:100%;}
+    .support-table tr{padding:12px 0;border-bottom:1px solid var(--line-soft);}
+    .support-table tr:last-child{border-bottom:none;}
+    .support-table td{border:none;padding:4px 0;}
+    .support-org img{width:58px;height:32px;}
+    .support-org span{font-size:13px;}
+    .support-role{padding-left:72px !important;}
+
+    footer{padding:24px 18px 30px;flex-direction:column;align-items:flex-start;}
+    .mobile-nav{
+      position:fixed;z-index:110;inset:auto 0 0;display:flex;
+      width:100%;max-width:100vw;justify-content:space-around;align-items:center;
+      padding:9px 6px calc(9px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+      font-size:11px;letter-spacing:.1em;color:var(--muted);
+    }
+    .mobile-nav a{flex:1 1 0;min-width:0;text-align:center;padding:6px 2px;white-space:nowrap;}
+    .mobile-nav a.active{color:var(--ink);}
+    .lightbox{padding:6vh 4vw 10vh;}
+    .lightbox img{max-height:58vh;}
+    .lb-close{top:14px;right:18px;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;scroll-snap-type:none;}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+    .reveal{opacity:1!important;transform:none!important;}
+  }
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="#hero"><span class="dot"></span>一只蜂鸟的穿行</a>
+  <div class="page-count"><b id="cur">01</b> / 06</div>
+</div>
+
+<nav class="dots" aria-label="页面导航">
+  <a href="#hero" class="active"><span>封面</span></a>
+  <a href="#topic"><span>题目</span></a>
+  <a href="#chapters"><span>章节</span></a>
+  <a href="#works"><span>展览</span></a>
+  <a href="#afterword"><span>后言</span></a>
+  <a href="#support"><span>支持</span></a>
+</nav>
+
+<main id="top">
+
+  <!-- 1 封面 -->
+  <section class="page cover" id="hero">
+    <div class="bird-mark" aria-hidden="true"></div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div class="page-inner">
+      <div class="hero-copy">
+        <span class="section-label reveal">A HUMMINGBIRD’S JOURNEY</span>
+        <h1 class="reveal">一只蜂鸟的<br><em>穿行</em></h1>
+        <p class="hero-sub reveal">青少年行动与连接艺术展</p>
+        <p class="hero-note reveal">借由蜂鸟的悬停、探寻与落脚，回应微小生命与广阔世界的关系。<br>沿着四个章节，看见走向自我、他人与世界连接的多样路径。</p>
+        <a class="hero-cta reveal" href="#works">进入展览 <span>↓</span></a>
+      </div>
+      <figure class="hero-art reveal">
+        <div class="hero-art-frame">
+          <span class="hero-page">P.01 / 06</span>
+          <img src="/hummingbird-journey/assets/poster.jpg" alt="一只蜂鸟的穿行 · 展览主视觉海报">
+        </div>
+        <figcaption>停下来的片刻，也是穿行的一部分</figcaption>
+      </figure>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><span></span>向下</div>
+  </section>
+
+  <!-- 2 关于题目 -->
+  <section class="page topic" id="topic">
+    <div class="bird-mark" aria-hidden="true"></div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <span class="section-page">P.02 / 06</span>
+    <div class="page-inner">
+      <div class="topic-inner">
+        <span class="section-label reveal">ABOUT THE TITLE · 关于题目</span>
+        <h2 class="reveal">什么是<em>蜂鸟</em>？</h2>
+        <div class="topic-body">
+          <p class="reveal">蜂鸟是世界上最小的鸟类之一，主要生活在美洲。它常常只有一个拇指那么大，体重比一枚硬币还轻，却拥有动物界最快的心跳和振翅频率——翅膀每秒可以拍动几十次，快到肉眼几乎只看见一团模糊的光。</p>
+          <p class="reveal">它也是最会“停”的鸟。别的鸟要停下来，得先落在枝头；蜂鸟却可以悬停在半空中，甚至向后飞。它把细长的喙探进花心吸食花蜜，也在不经意间替花朵传粉。那种既轻盈又专注的样子，很难不让人想起正在寻找方向的年轻人。</p>
+          <p class="reveal">所以才用蜂鸟做这场展览的题目——<em>一只蜂鸟的穿行</em>。它的悬停，像是一个人停下来辨认自己的处境；它的探寻，像是我们伸出手去连接别人；它的穿行，是把想法变成一小步行动；而它的落脚，是终于找到可以依靠的资源与位置。四个章节，其实就是一次蜂鸟式的飞行。</p>
+          <p class="reveal">也想在这里谢谢那些认真的队长、组长、小组长、小队长。是你们把大家聚在一起，把一件件小事扛起来，让这场展览真的发生了。认真本身，就是一种很了不起的行动。</p>
+          <p class="reveal">这个题目不只是在说一只鸟，更是在说每一个微小却不肯停下的生命：你可以很小，也可以飞很远；可以暂时停在半空，也可以随时重新出发。</p>
+        </div>
+        <div class="topic-facts">
+          <div class="reveal"><b>很小</b><span>许多种类体长不足 10 厘米</span></div>
+          <div class="reveal"><b>很快</b><span>翅膀每秒可振翅数十次</span></div>
+          <div class="reveal"><b>会停</b><span>能悬停半空，也能向后飞行</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 四个章节 -->
+  <section class="page chapters" id="chapters">
+    <div class="bird-mark" aria-hidden="true"></div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <span class="section-page">P.03 / 06</span>
+    <div class="page-inner">
+      <span class="section-label reveal">四个章节 · 一段穿行</span>
+      <div class="chapter-grid">
+        <a class="chapter reveal" href="#works" style="--i:0"><span>01</span><strong>处境</strong><small>一只蜂鸟的悬停</small><p class="chapter-note">像蜂鸟停在半空，不急着向前，先看看自己在哪里、风往哪里吹。</p><i>↗</i></a>
+        <a class="chapter reveal" href="#works" style="--i:1"><span>02</span><strong>连接</strong><small>一只蜂鸟的探寻</small><p class="chapter-note">把细长的喙探向花朵，也探向身边的人；靠近或退后，都有合适的距离。</p><i>↗</i></a>
+        <a class="chapter reveal" href="#works" style="--i:2"><span>03</span><strong>行动</strong><small>一只蜂鸟的穿行</small><p class="chapter-note">每次振翅都很小，却带它越过天空；今天的一小步，也算真正的出发。</p><i>↗</i></a>
+        <a class="chapter reveal" href="#works" style="--i:3"><span>04</span><strong>资源</strong><small>一只蜂鸟的落脚</small><p class="chapter-note">花蜜与枝叶是补给，一句愿意听完的话，也能成为可以停靠的地方。</p><i>↗</i></a>
+      </div>
+      <div class="divider"></div>
+    </div>
+  </section>
+
+  <!-- 4 展览作品索引 -->
+  <section class="page works" id="works">
+    <div class="bird-mark" aria-hidden="true"></div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <span class="section-page">P.04 / 06</span>
+    <div class="page-inner">
+      <div class="works-head reveal">
+        <div>
+          <span class="section-label">展览作品索引</span>
+          <h2>看见连接，<em>也看见彼此</em></h2>
+        </div>
+        <div class="works-count"><b id="count">1</b>件展示</div>
+      </div>
+      <div class="art-grid">
+        <a class="art-card reveal" href="/themes/connections" data-theme="连接" data-index="0">
+          <div class="art-media">
+            <img src="/hummingbird-journey/assets/work-bird.jpg" alt="一只蜂鸟的穿行" decoding="async">
+            <span class="page-no">P.04 / 06</span>
+            <span class="art-open">查看作品 <b>↗</b></span>
+          </div>
+          <div class="art-meta">
+            <span class="art-num">NO.10</span>
+            <div class="art-text"><h3>一只蜂鸟的穿行</h3><p>展览主视觉</p></div>
+            <span class="art-theme">连接</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 后言 -->
+  <section class="page afterword" id="afterword">
+    <div class="bird-mark" aria-hidden="true"></div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <span class="section-page">P.05 / 06</span>
+    <div class="page-inner">
+      <span class="section-label reveal">AFTERWORD · 后言</span>
+      <h2 class="reveal">写给每一个<br>正在<em>穿行</em>的你</h2>
+      <div class="afterword-body">
+        <p class="reveal">这场展览从一只蜂鸟开始：它很小，却敢飞很远；会疲惫，也会在花前停下来，充饱电再出发。微小不等于无力，停顿也不等于失败。累了就承认，按自己的节奏走。</p>
+        <p class="reveal">四个章节，是看见处境、连接别人、迈出行动、找到资源的四段路。愿你慢慢找到属于自己的那朵花；不必独自承担一切，需要时总有落脚的地方。</p>
+      </div>
+      <p class="signature reveal">—— 一只蜂鸟的穿行 · 线上展览</p>
+      <div class="divider"></div>
+    </div>
+  </section>
+
+  <!-- 6 尾声 · 项目支持 -->
+  <section class="page support-section" id="support">
+    <div class="bird-mark" aria-hidden="true"></div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <span class="section-page">P.06 / 06</span>
+    <div class="page-inner">
+      <span class="section-label reveal">A PLACE TO LAND · 尾声</span>
+      <p class="support-intro reveal">世界不会因为你休息了一会儿就责怪你。你也不需要把所有事情都想明白，才允许自己好好睡一觉。</p>
+      <h2 class="reveal">你不必独自承担一切</h2>
+      <p class="support-lead reveal">自主，并不意味着独自承担一切，而是在需要的时候，仍然可以选择去依靠，也仍然可以决定下一步怎么走。</p>
+      <div class="support-panel reveal">
+        <h3>项目支持与合作</h3>
+        <ul class="support-orgs">
+          <li>上海市精神卫生中心</li>
+          <li>600号画廊</li>
+          <li>中国儿童少年基金会</li>
+          <li>腾讯公益慈善基金会</li>
+          <li>腾讯青科实训营</li>
+        </ul>
+      </div>
+      <p class="support-fin reveal">— FIN —</p>
+      <a class="support-back reveal" href="#top">↑ 从第一页重新观展</a>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div><span>一只蜂鸟的穿行</span><p>青少年行动与连接艺术展 · 线上展览 · 全 6 页</p></div>
+    <button class="to-top" id="toTop">回到顶部 ↑</button>
+  </footer>
+</main>
+
+<nav class="mobile-nav" aria-label="手机端导航">
+  <a href="#topic">题目</a><a href="#works">展览</a><a href="#afterword">后言</a><a href="#support">支持</a>
+</nav>
+
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <figure>
+    <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    <figcaption>
+      <span id="lbNum"></span>
+      <h3 id="lbTitle"></h3>
+      <p id="lbAuthor"></p>
+      <span class="lb-theme" id="lbTheme"></span>
+    </figcaption>
+  </figure>
+</div>
+
+<script>
+const artworks = [{file:"work-bird.jpg", num:"10", title:"一只蜂鸟的穿行", author:"展览主视觉", theme:"连接"}];
+</script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 装饰：黑色蜂鸟水印 ---------- */
+  const birdSVG = '<svg viewBox="0 0 140 96" xmlns="http://www.w3.org/2000/svg"><path d="M46 50C54 39 72 37 86 43c11 5 16 14 12 21-5 8-25 9-37 1-8-5-14-11-15-15z"/><path d="M46 52 8 46l38 9z"/><path d="M70 43C64 18 82 6 104 9c-12 10-21 21-25 36z"/><path d="M95 58c16 3 27 14 32 27-14-8-25-13-36-17z"/><circle cx="79" cy="47" r="1.6" fill="#fff"/></svg>';
+  document.querySelectorAll('.bird-mark').forEach(function(el){ el.innerHTML = birdSVG; });
+
+  /* ---------- 装饰：线描花瓣 / 细线叶 / 四角星 / 圆环 ---------- */
+  const PETAL = '<svg viewBox="0 0 40 56" xmlns="http://www.w3.org/2000/svg"><path d="M20 2C34 11 38 31 20 54 2 31 6 11 20 2Z" fill="rgba(20,20,20,0.05)" stroke="#141414" stroke-width="1.1"/><path d="M20 9v40" stroke="rgba(20,20,20,0.42)" stroke-width="0.7"/><path d="M20 20c5 3 7 7 7 12M20 20c-5 3-7 7-7 12" fill="none" stroke="rgba(20,20,20,0.3)" stroke-width="0.6"/></svg>';
+  const LEAF  = '<svg viewBox="0 0 46 26" xmlns="http://www.w3.org/2000/svg"><path d="M2 24C14 2 34 2 44 8 34 26 14 28 2 24Z" fill="rgba(20,20,20,0.035)" stroke="#141414" stroke-width="1.05"/><path d="M4 23C18 16 30 12 43 8" stroke="rgba(20,20,20,0.5)" stroke-width="0.7"/></svg>';
+  const STAR  = '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 0.8 11.7 8.3 19.2 10 11.7 11.7 10 19.2 8.3 11.7 0.8 10 8.3 8.3Z" fill="#141414"/></svg>';
+  const RING  = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#141414" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="none" stroke="rgba(20,20,20,0.5)" stroke-width="0.8"/></svg>';
+  const rand = function(a,b){ return a + Math.random()*(b-a); };
+  function place(e,left,top,s,dur,delay){
+    e.style.width = s+'px'; e.style.height = s+'px';
+    e.style.left = left+'%'; e.style.top = top+'%';
+    e.style.animationDuration = dur+'s'; e.style.animationDelay = (-delay)+'s';
+  }
+  const NARROW = window.innerWidth < 760;
+  function edge(){
+    if(NARROW) return Math.random() < .5 ? rand(0.1,1.8) : rand(98.2,99.9);
+    return Math.random() < .5 ? rand(2,12) : rand(82,90);   /* 右侧留给竖排导航 */
+  }
+  /* 手机端装饰整体缩小，避免压到正文 */
+  const sz = function(a,b){ return NARROW ? rand(a,b)*0.55 : rand(a,b); };
+
+  document.querySelectorAll('.page').forEach(function(page){
+    const layer = document.createElement('div');
+    layer.className = NARROW ? 'page-decor narrow' : 'page-decor';
+    for(let i=0;i<6;i++){
+      const e=document.createElement('span'); e.className='decor-item decor-petal';
+      const s=sz(14,26); place(e,edge(),rand(-12,88),s,rand(13,23),rand(0,20));
+      e.style.height=(s*1.4)+'px'; e.innerHTML=PETAL; layer.appendChild(e);
+    }
+    for(let i=0;i<3;i++){
+      const e=document.createElement('span'); e.className='decor-item decor-leaf';
+      const s=sz(20,34); place(e,edge(),rand(3,92),s,rand(5,10),rand(0,9));
+      e.style.height=(s*0.56)+'px'; e.innerHTML=LEAF; layer.appendChild(e);
+    }
+    for(let i=0;i<4;i++){
+      const e=document.createElement('span'); e.className='decor-item decor-star';
+      const s=sz(7,14); place(e,edge(),rand(4,94),s,rand(2.5,5.5),rand(0,6));
+      e.innerHTML=STAR; layer.appendChild(e);
+    }
+    for(let i=0;i<2;i++){
+      const e=document.createElement('span'); e.className='decor-item decor-ring';
+      const s=sz(16,30); place(e,edge(),rand(6,90),s,rand(7,13),rand(0,12));
+      e.innerHTML=RING; layer.appendChild(e);
+    }
+    page.insertBefore(layer, page.querySelector('.page-inner'));
+  });
+
+  /* ---------- 进入视口再显现 ---------- */
+  const reveals = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    },{threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- 页码 / 圆点 / 导航高亮 ---------- */
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const dots  = Array.from(document.querySelectorAll('.dots a'));
+  const navLinks = Array.from(document.querySelectorAll('.mobile-nav a'));
+  const cur = document.getElementById('cur');
+  let active = -1;
+
+  function setActive(i){
+    if(i === active) return;
+    active = i;
+    dots.forEach(function(d,k){ d.classList.toggle('active', k===i); });
+    cur.textContent = String(i+1).padStart(2,'0');
+    const id = pages[i].id;
+    navLinks.forEach(function(link){
+      link.classList.toggle('active', link.getAttribute('href') === '#'+id);
+    });
+  }
+  function update(){
+    const line = window.innerHeight * 0.45;
+    let idx = 0;
+    pages.forEach(function(p,i){ if(p.getBoundingClientRect().top <= line) idx = i; });
+    setActive(idx);
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update, {passive:true});
+  update();
+
+  /* ---------- 键盘翻页 ---------- */
+  function go(i){
+    i = Math.max(0, Math.min(pages.length-1, i));
+    pages[i].scrollIntoView({behavior:'smooth'});
+  }
+  window.addEventListener('keydown', function(e){
+    if(['ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(active+1); }
+    if(['ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(active-1); }
+  });
+  dots.forEach(function(d,i){
+    d.addEventListener('click', function(e){ e.preventDefault(); go(i); });
+  });
+
+  /* ---------- 作品灯箱 ---------- */
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbNum = document.getElementById('lbNum');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbAuthor = document.getElementById('lbAuthor');
+  const lbTheme = document.getElementById('lbTheme');
+  const countEl = document.getElementById('count');
+  if(countEl) countEl.textContent = document.querySelectorAll('.art-card').length;
+
+  document.querySelectorAll('.art-card').forEach(function(card){
+    card.addEventListener('click', function(e){
+      e.preventDefault();
+      const item = artworks[Number(card.dataset.index)];
+      if(!item) return;
+      lbImg.src = '/hummingbird-journey/assets/' + item.file;
+      lbImg.alt = item.title;
+      lbNum.textContent = 'NO. ' + item.num;
+      lbTitle.textContent = item.title;
+      lbAuthor.textContent = item.author;
+      lbTheme.textContent = item.theme;
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function(e){ if(e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLightbox(); });
+
+  /* ---------- 回到顶部 ---------- */
+  document.getElementById('toTop').addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+})();
+</script>
+</body>
+</html>

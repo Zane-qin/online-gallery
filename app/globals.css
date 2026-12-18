@@ -206,9 +206,18 @@ body:has(.artwork-detail) .header-info { margin-right: 0; }
 .gallery-title-block h1 { font-family: "Songti SC", "STSong", SimSun, serif; font-size: clamp(38px, 4.2vw, 66px); font-weight: 400; line-height: 1.1; letter-spacing: .07em; margin: 10px 0 5px; color: #fff; text-shadow: 0 1px 20px #3335; }
 .gallery-subtitle { color: #f7f5f0; font-family: "Songti SC", SimSun, serif; font-size: 16px; letter-spacing: .12em; margin: 10px 0 14px; text-shadow: 0 1px 10px #3336; }
 .gallery-title-block a { display: inline-block; color: #fff; border-bottom: 1px solid #fff9; padding-bottom: 5px; font-size: 12px; letter-spacing: .08em; pointer-events: auto; text-shadow: 0 1px 8px #3338; }
+/* 靠近作品时：收起主题标题块，换成作品信息卡（标题 + 作者） */
+.gallery-title-block { transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.gallery-experience.is-focused .gallery-title-block { opacity: 0; transform: translateX(-50%) translateY(8px); pointer-events: none; }
+.gallery-artwork-card { position: absolute; bottom: 176px; left: 50%; transform: translateX(-50%); width: min(620px, 84vw); margin: 0; text-align: center; z-index: 6; pointer-events: none; animation: gallery-card-in .5s var(--ease) both; }
+.gallery-artwork-meta { display: block; font: 10px ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; color: #f3f2edcc; text-shadow: 0 1px 8px #3338; }
+.gallery-artwork-card h3 { font-family: "Songti SC", "STSong", SimSun, serif; font-weight: 400; font-size: clamp(20px, 2.3vw, 32px); line-height: 1.35; letter-spacing: .08em; color: #fff; margin: 12px 0 10px; text-shadow: 0 1px 18px #2229; }
+.gallery-artwork-card p { margin: 0; font-size: 13px; letter-spacing: .16em; color: #f7f5f0; text-shadow: 0 1px 12px #2229; }
+@keyframes gallery-card-in { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .gallery-artwork-card { animation: none; } }
 .artwork-cursor-hint { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; visibility: hidden; }
 .artwork-cursor-hint[data-visible="true"] { visibility: visible; }
-.artwork-cursor-hint { color: #fff; background: #242622e6; border: 1px solid #ffffff33; border-radius: 99px; padding: 8px 13px; font-size: 11px; line-height: 1; letter-spacing: .08em; white-space: nowrap; }
+.artwork-cursor-hint { color: #fff; background: #242622e6; border: 1px solid #ffffff33; border-radius: 99px; padding: 8px 13px; font-size: 11px; line-height: 1; letter-spacing: .08em; white-space: nowrap; max-width: min(62vw, 420px); overflow: hidden; text-overflow: ellipsis; }
 @media (pointer: coarse) { .artwork-cursor-hint { display: none; } }
 .gallery-controls { position: absolute; bottom: 41px; left: var(--edge); display: flex; flex-direction: column; gap: 14px; }
 .gallery-arrows { display: flex; gap: 7px; }
@@ -234,6 +243,9 @@ html[data-view="list"] .gallery-experience, html[data-view="list"] .rope-experie
 html[data-view="list"] .gallery-list-view, html[data-view="list"] .collection-list-view { display: block; visibility: visible; pointer-events: auto; }
 .home-intro { padding: 154px var(--edge) 62px; max-width: 1050px; }
 .works-page .theme-index { margin-bottom: 52px; }
+/* 作品页的「作品总览」标题比首页主标题小一号 */
+.works-page .home-intro h1 { font-size: clamp(32px, 4.6vw, 60px); margin: 18px 0; }
+.works-page .home-intro > p { font-size: 18px; }
 .home-intro h1 { font-family: "Songti SC", SimSun, serif; font-size: clamp(48px, 9vw, 120px); font-weight: 400; line-height: 1.13; margin: 23px 0; letter-spacing: -.03em; }
 .home-intro h1 em { color: var(--green); font-weight: 400; }
 .home-intro > p { font-family: "Songti SC", SimSun, serif; font-size: 22px; }
@@ -393,13 +405,24 @@ html[data-view="list"] .gallery-list-view, html[data-view="list"] .collection-li
   .header-info { display: none; }
   .site-header { gap: 12px; }
   .header-nav { display: none; }
-  .mobile-header-links { display: flex; align-items: center; gap: 13px; margin-left: auto; font-size: 11px; white-space: nowrap; }
+  .mobile-header-links { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 11px; white-space: nowrap; }
   .mobile-work-link { display: block; padding: 8px 0; font-size: 12px; }
+  /* 触屏点击区域放大到 34px 以上，视觉大小不变 */
+  .mobile-header-links a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 7px; }
+  .brand { min-height: 34px; }
+  .page-back { padding: 9px 10px; margin: -9px -10px; }
+  .gallery-title-block a { padding: 9px 8px 5px; }
+  .exhibition-epilogue a { padding: 10px 6px 7px; margin-left: -6px; }
+  .site-footer a { display: inline-block; padding: 10px 6px; margin: -10px -6px; }
+  .detail-view-button { min-height: 34px; padding: 7px 16px; }
   .header-info { margin-right: 132px; font-size: 10px; }
   .view-toggle { top: 12px; }
   .view-toggle button { padding: 5px 9px; }
   .gallery-canvas { inset: 59px 0 0; }
-  .gallery-title-block { bottom: 152px; width: 90vw; }
+  .gallery-title-block { bottom: 162px; width: 90vw; }
+  .gallery-artwork-card { bottom: 168px; width: 88vw; }
+  .gallery-artwork-card h3 { font-size: 21px; margin: 10px 0 8px; }
+  .gallery-artwork-card p { font-size: 12px; }
   .gallery-title-block h1 { font-size: 45px; }
   .gallery-subtitle { font-size: 12px; margin-top: 7px; }
   .gallery-controls { bottom: 33px; left: 50%; transform: translateX(-50%); align-items: center; }
@@ -565,6 +588,27 @@ html[data-view="list"] .collection-list-view { position: fixed; inset: 0; z-inde
   .rope-experience .rope-sway-meter { display: none; }
   .rope-caption { left: 25.6px; }
 }
+.group5-theme-slot { min-height: 100svh; padding: 140px var(--edge) 70px; background: var(--paper); }
+.group5-theme-slot h1 { margin: 0; font: 400 clamp(32px, 4vw, 54px) "Songti SC", SimSun, serif; }
+.group5-theme-slot h1 span { margin-left: 18px; font: 12px "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--green); }
+.group5-theme-slot .theme-slot-space { min-height: 58svh; margin-top: 60px; border-top: 1px solid var(--line); background: #e8eae440; }
+.group5-theme-slot .theme-slot-note { max-width: 62ch; margin: 26px 0 0; font: 400 15px/1.95 "Songti SC", SimSun, serif; color: var(--ink); }
+.group5-theme-slot .artwork-index { padding-left: 0; padding-right: 0; }
+@media (max-width: 800px) {
+  .group5-theme-slot { padding: 120px var(--edge) 50px; }
+  .group5-theme-slot h1 span { display: block; margin: 13px 0 0; }
+  .group5-theme-slot .theme-slot-note { font-size: 14px; margin-top: 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+/* 首页开场动画：覆盖在展厅之上，结束后淡出交还页面 */
+.intro-overlay { position: fixed; inset: 0; z-index: 200; background: #fff; opacity: 1; transition: opacity .72s ease, visibility .72s ease; }
+.intro-overlay.is-closing { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-overlay-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.intro-overlay-skip { position: absolute; z-index: 2; right: 25.6px; bottom: 20px; padding: 9px 17px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.84); color: var(--muted); font: 12px "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: .1em; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s ease, color .2s ease; }
+.intro-overlay-skip span { margin-left: 6px; font-size: 15px; }
+.intro-overlay-skip:hover { background: #fff; color: var(--ink); }
+@media (max-width: 640px) {
+  .intro-overlay-skip { right: 16px; bottom: 16px; padding: 11px 18px; font-size: 13px; }
 }
